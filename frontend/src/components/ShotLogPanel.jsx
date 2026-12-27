@@ -81,7 +81,7 @@ const ShotLogPanel = ({ shots, onDeleteShot, onClearAll, onEditShot, selectedDat
         <div className="shotlog-empty">
           <p>📍 まだショットが記録されていません</p>
           <p className="shotlog-empty-hint">
-            マップ上の「現在地を記録」ボタンまたはマップを長押しして地点を登録しましょう
+            マップ上の「現在地を記録」ボタンまたはマップをタップして地点を登録しましょう
           </p>
         </div>
       </div>

@@ -1,84 +1,63 @@
 import React, { useState } from 'react';
-import { SCORE_CLUBS, FW_OPTIONS } from '../../constants/shot';
+import { CLUBS, FW_OPTIONS, clubLabel } from '../../constants/shot';
 import { COURSE } from '../../data/course';
 import { loadRounds, saveRounds } from '../../storage/rounds';
 import { toLocalDateString } from '../../utils/date';
+import { parseCount } from '../../utils/number';
 
-/** 1ホール分のスコアを追加するフォーム */
-const HoleScoreForm = ({ holeNumber }) => {
-  // フォーム状態
-  const [formData, setFormData] = useState({
-    date: toLocalDateString(),
-    score: '',
-    putts: '',
-    first_club: '',
-    fairway_kept: '',
-    ob_count: 0,
-    bunker_count: 0,
-    penalty_count: 0
-  });
+const emptyForm = () => ({
+  date: toLocalDateString(),
+  score: '',
+  putts: '',
+  first_club: '',
+  fairway_kept: '',
+  ob_count: 0,
+  bunker_count: 0,
+  penalty_count: 0,
+});
 
-  // スコア追加
+/** 1ホール分のスコアを追加するフォーム。保存後に onSaved を呼ぶ */
+const HoleScoreForm = ({ holeNumber, onSaved }) => {
+  const [formData, setFormData] = useState(emptyForm);
+
   const handleAddScore = () => {
-    if (!formData.score) {
-      alert('スコアを入力してください');
+    const score = parseCount(formData.score);
+    if (!formData.date || !score) {
+      alert('プレー日とスコアを入力してください');
       return;
     }
 
     const rounds = loadRounds();
-    
-    // 新しいラウンドを作成するか、既存ラウンドに追加するか判定
-    const existingRound = rounds.find(r => r.play_date === formData.date);
-    
-    if (existingRound) {
-      // 既存ラウンドに追加
-      existingRound.holes[holeNumber] = {
-        score: parseInt(formData.score),
-        putts: parseInt(formData.putts) || 0,
-        first_club: formData.first_club,
-        fairway_kept: formData.fairway_kept,
-        ob_count: parseInt(formData.ob_count) || 0,
-        bunker_count: parseInt(formData.bunker_count) || 0,
-        penalty_count: parseInt(formData.penalty_count) || 0
-      };
+    const round = rounds.find(r => r.play_date === formData.date);
+    if (round?.holes[holeNumber]?.score
+      && !window.confirm(`${formData.date} のホール ${holeNumber} は記録済みです。上書きしますか？`)) return;
+
+    const hole = {
+      score,
+      putts: parseCount(formData.putts),
+      first_club: formData.first_club,
+      fairway_kept: formData.fairway_kept,
+      ob_count: formData.ob_count,
+      bunker_count: formData.bunker_count,
+      penalty_count: formData.penalty_count,
+    };
+    if (round) {
+      round.holes[holeNumber] = hole;
     } else {
-      // 新しいラウンドを作成
-      const newRound = {
+      rounds.push({
         id: Date.now(),
         course_id: COURSE.id,
         course_name: COURSE.name,
         play_date: formData.date,
-        holes: {
-          [holeNumber]: {
-            score: parseInt(formData.score),
-            putts: parseInt(formData.putts) || 0,
-            first_club: formData.first_club,
-            fairway_kept: formData.fairway_kept,
-            ob_count: parseInt(formData.ob_count) || 0,
-            bunker_count: parseInt(formData.bunker_count) || 0,
-            penalty_count: parseInt(formData.penalty_count) || 0
-          }
-        },
-        created_at: new Date().toISOString()
-      };
-      rounds.push(newRound);
+        holes: { [holeNumber]: hole },
+        created_at: new Date().toISOString(),
+      });
     }
+    if (!saveRounds(rounds)) return;
 
-    saveRounds(rounds);
-    
+    onSaved();
     alert('スコアが保存されました！');
-    
-    // フォームをリセット
-    setFormData({
-      date: toLocalDateString(),
-      score: '',
-      putts: '',
-      first_club: '',
-      fairway_kept: '',
-      ob_count: 0,
-      bunker_count: 0,
-      penalty_count: 0
-    });
+    setFormData(emptyForm());
   };
 
   return (
@@ -125,8 +104,8 @@ const HoleScoreForm = ({ holeNumber }) => {
             onChange={(e) => setFormData({...formData, first_club: e.target.value})}
           >
             <option value="">選択してください</option>
-            {SCORE_CLUBS.map(club => (
-              <option key={club} value={club}>{club}</option>
+            {CLUBS.map(club => (
+              <option key={club} value={club}>{clubLabel(club)}</option>
             ))}
           </select>
         </div>

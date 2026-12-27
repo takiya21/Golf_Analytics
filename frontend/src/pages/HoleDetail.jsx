@@ -24,8 +24,10 @@ const HoleDetail = () => {
   const hole = getHole(currentHoleNumber);
 
   // ローカルストレージからこのホールの履歴データを取得
+  const [rounds, setRounds] = useState(loadRounds);
+  const refreshRounds = useCallback(() => setRounds(loadRounds()), []);
+
   const holeHistory = useMemo(() => {
-    const rounds = loadRounds();
     return rounds
       .flatMap(round => {
         const holeData = round.holes[currentHoleNumber];
@@ -33,7 +35,7 @@ const HoleDetail = () => {
         return {
           date: round.play_date,
           score: holeData.score,
-          putts: holeData.putts || 0,
+          putts: holeData.putts,
           first_club: holeData.first_club || '-',
           fairway_kept: holeData.fairway_kept || '-',
           ob_count: holeData.ob_count || 0,
@@ -42,7 +44,7 @@ const HoleDetail = () => {
         };
       })
       .sort((a, b) => new Date(a.date) - new Date(b.date));
-  }, [currentHoleNumber]);
+  }, [rounds, currentHoleNumber]);
 
   const stats = useMemo(() => calcHoleStats(holeHistory, hole?.par), [holeHistory, hole]);
 
@@ -55,9 +57,9 @@ const HoleDetail = () => {
   const [activeTab, setActiveTab] = useState('map');
 
   const {
-    shotLogByDate, shotLog, selectedDates, availableDates, shotCountByDate, isAllSelected,
+    shotLogByDate, shotLog, selectedDates, availableDates, shotCountByDate, isAllSelected, nextShotNumber,
     handleToggleDate, handleToggleAllDates, handleAddShot, handleDeleteShot, handleEditShot, handleClearShots,
-  } = useShotLog(currentHoleNumber);
+  } = useShotLog(currentHoleNumber, refreshRounds);
 
   if (!hole) {
     return (
@@ -106,6 +108,7 @@ const HoleDetail = () => {
               yardage={hole.yardage}
               onGreenTap={handleGreenTap}
               shots={shotLog}
+              nextShotNumber={nextShotNumber}
               onAddShot={handleAddShot}
               onDeleteShot={handleDeleteShot}
               onEditShot={handleEditShot}
@@ -171,7 +174,7 @@ const HoleDetail = () => {
 
             <HoleStatsTable stats={stats} />
             <ScoreDistributionChart stats={stats} />
-            <HoleScoreForm holeNumber={currentHoleNumber} />
+            <HoleScoreForm holeNumber={currentHoleNumber} onSaved={refreshRounds} />
             <HoleScoreHistory holeHistory={holeHistory} />
 
           {/* ホールナビゲーション */}

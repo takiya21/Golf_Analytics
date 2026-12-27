@@ -1,17 +1,19 @@
-/** スコア入力で選べる1打目のクラブ */
-export const SCORE_CLUBS = ['ドライバー', '3W', '5W', '4U', '5U', '6U', '2I', '3I', '4I', '5I', '6I', '7I', '8I', '9I', 'PW', 'AW', 'SW', 'パター'];
-
-/** ショットログで選べるクラブ */
-export const SHOT_CLUBS = [
+/** クラブ（全画面共通。保存値もこの表記） */
+export const CLUBS = [
   '1W', '3W', '5W', '7W',
-  '3U', '4U', '5U',
+  '3U', '4U', '5U', '6U',
   '2I', '3I', '4I', '5I', '6I', '7I', '8I', '9I',
   'PW', 'AW', 'SW', 'LW',
   'PT',
 ];
 
-/** フェアウェイキープの選択肢 */
-export const FW_OPTIONS = ['〇', '左', '右', 'ショート'];
+const CLUB_NAMES = { '1W': '1W（ドライバー）', PT: 'PT（パター）' };
+
+/** 選択肢に表示するクラブ名 */
+export const clubLabel = (club) => CLUB_NAMES[club] || club;
+
+/** フェアウェイキープの選択肢（「外れ」は方向が分からない場合） */
+export const FW_OPTIONS = ['〇', '左', '右', 'ショート', '外れ'];
 
 // label: 通常の表示名 / short: 一覧など狭い場所での表示名
 

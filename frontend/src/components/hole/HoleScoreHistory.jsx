@@ -36,7 +36,7 @@ const HoleScoreHistory = ({ holeHistory }) => {
                 <tr key={idx}>
                   <td>{new Date(record.date).toLocaleDateString('ja-JP')}</td>
                   <td className="score-cell">{record.score}</td>
-                  <td>{record.putts}</td>
+                  <td>{record.putts ?? '-'}</td>
                   <td>{record.first_club}</td>
                   <td>{record.fairway_kept}</td>
                   <td>{record.ob_count}</td>

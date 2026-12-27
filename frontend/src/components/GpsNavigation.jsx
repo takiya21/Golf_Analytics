@@ -60,7 +60,7 @@ const DATE_COLORS = [
  * GPS ナビゲーションコンポーネント
  * Google Maps 航空写真 + リアルタイム GPS 現在地 + 距離表示 + ショットログ
  */
-const GpsNavigation = ({ holeNumber, par, yardage, onGreenTap, shots, onAddShot, onDeleteShot, onEditShot, onClearShots, selectedDates, availableDates, shotCountByDate, isAllSelected, onToggleDate, onToggleAllDates }) => {
+const GpsNavigation = ({ holeNumber, par, yardage, onGreenTap, shots, nextShotNumber, onAddShot, onDeleteShot, onEditShot, onClearShots, selectedDates, availableDates, shotCountByDate, isAllSelected, onToggleDate, onToggleAllDates }) => {
   const [currentPos, setCurrentPos] = useState(null);
   const [gpsError, setGpsError] = useState(null);
   const [distanceToGreen, setDistanceToGreen] = useState(null);
@@ -225,14 +225,10 @@ const GpsNavigation = ({ holeNumber, par, yardage, onGreenTap, shots, onAddShot,
 
   // ── ショットログ：モーダル内から削除 ──
   const handleDeleteFromModal = useCallback((index) => {
-    if (window.confirm(`ショット #${index + 1} を削除しますか？`)) {
-      onDeleteShot(index);
-      setShotModalOpen(false);
-      setPendingPosition(null);
-      setEditingShotIndex(null);
-      setEditingShotData(null);
-    }
-  }, [onDeleteShot]);
+    // 確認はモーダル側の「本当に削除」で済んでいる
+    onDeleteShot(index);
+    handleShotModalClose();
+  }, [onDeleteShot, handleShotModalClose]);
 
   // 番号付きマーカーアイコンを生成
   const getShotMarkerIcon = useCallback((shotNumber, shotType, dateColor) => {
@@ -575,6 +571,10 @@ const GpsNavigation = ({ holeNumber, par, yardage, onGreenTap, shots, onAddShot,
         )}
       </div>
 
+      {holeCoords?.needsReview && (
+        <p className="gps-error-msg">⚠️ このホールは登録座標がヤード表示と合わないため、残り距離は目安です</p>
+      )}
+
       {/* グリーン攻略図ボタン */}
       <button className="btn btn-green-detail" onClick={onGreenTap}>
         🟢 グリーン攻略図を見る
@@ -646,7 +646,7 @@ const GpsNavigation = ({ holeNumber, par, yardage, onGreenTap, shots, onAddShot,
         onClose={handleShotModalClose}
         onSave={handleShotSave}
         onDelete={editingShotIndex !== null ? () => handleDeleteFromModal(editingShotIndex) : undefined}
-        shotNumber={editingShotData ? editingShotData.number : (shots ? shots.length : 0) + 1}
+        shotNumber={editingShotData ? editingShotData.number : nextShotNumber}
         position={pendingPosition}
         editingShot={editingShotData}
       />

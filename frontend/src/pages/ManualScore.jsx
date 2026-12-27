@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toLocalDateString } from '../utils/date';
-import { SCORE_CLUBS, FW_OPTIONS } from '../constants/shot';
+import { parseCount } from '../utils/number';
+import { CLUBS, FW_OPTIONS, clubLabel } from '../constants/shot';
 import { COURSE } from '../data/course';
 import { loadRounds, saveRounds } from '../storage/rounds';
 import '../styles/manualScore.css';
@@ -24,23 +25,29 @@ const ManualScore = () => {
 
   // データを localStorage に保存
   const handleSubmit = () => {
-    // ラウンドオブジェクトの完成
-    const round = {
-      id: Date.now(),
-      course_id: COURSE.id,
-      course_name: COURSE.name,
-      play_date: playDate,
-      holes: roundData,
-      created_at: new Date().toISOString()
-    };
+    if (!playDate || !Object.values(roundData).some(h => h.score)) {
+      alert('プレー日と、1ホール以上のスコアを入力してください');
+      return;
+    }
 
-    // 既存データを取得
-    const existingRounds = loadRounds();
-    existingRounds.push(round);
-    
-    // localStorage に保存
-    saveRounds(existingRounds);
-    
+    const rounds = loadRounds();
+    const sameDay = rounds.find(r => r.play_date === playDate);
+    if (sameDay && window.confirm(
+      `${playDate} のラウンドは既にあります。\nOK: 入力したホールを既存のラウンドに上書きする\nキャンセル: 別のラウンドとして保存する`
+    )) {
+      Object.assign(sameDay.holes, roundData);
+    } else {
+      rounds.push({
+        id: Date.now(),
+        course_id: COURSE.id,
+        course_name: COURSE.name,
+        play_date: playDate,
+        holes: roundData,
+        created_at: new Date().toISOString()
+      });
+    }
+    if (!saveRounds(rounds)) return;
+
     alert(`${playDate} のラウンドデータが保存されました！`);
     navigate('/');
   };
@@ -90,8 +97,8 @@ const ManualScore = () => {
                     type="number"
                     min="1"
                     max="12"
-                    value={roundData[hole.hole_number]?.score || ''}
-                    onChange={(e) => updateHoleData(hole.hole_number, 'score', parseInt(e.target.value) || 0)}
+                    value={roundData[hole.hole_number]?.score ?? ''}
+                    onChange={(e) => updateHoleData(hole.hole_number, 'score', parseCount(e.target.value))}
                     placeholder="-"
                   />
                 </td>
@@ -100,8 +107,8 @@ const ManualScore = () => {
                     type="number"
                     min="0"
                     max="12"
-                    value={roundData[hole.hole_number]?.putts || ''}
-                    onChange={(e) => updateHoleData(hole.hole_number, 'putts', parseInt(e.target.value) || 0)}
+                    value={roundData[hole.hole_number]?.putts ?? ''}
+                    onChange={(e) => updateHoleData(hole.hole_number, 'putts', parseCount(e.target.value))}
                     placeholder="-"
                   />
                 </td>
@@ -111,8 +118,8 @@ const ManualScore = () => {
                     onChange={(e) => updateHoleData(hole.hole_number, 'first_club', e.target.value)}
                   >
                     <option value="">-</option>
-                    {SCORE_CLUBS.map(club => (
-                      <option key={club} value={club}>{club}</option>
+                    {CLUBS.map(club => (
+                      <option key={club} value={club}>{clubLabel(club)}</option>
                     ))}
                   </select>
                 </td>
@@ -132,8 +139,8 @@ const ManualScore = () => {
                     type="number"
                     min="0"
                     max="3"
-                    value={roundData[hole.hole_number]?.ob_count || ''}
-                    onChange={(e) => updateHoleData(hole.hole_number, 'ob_count', parseInt(e.target.value) || 0)}
+                    value={roundData[hole.hole_number]?.ob_count ?? ''}
+                    onChange={(e) => updateHoleData(hole.hole_number, 'ob_count', parseCount(e.target.value))}
                     placeholder="0"
                   />
                 </td>
@@ -142,8 +149,8 @@ const ManualScore = () => {
                     type="number"
                     min="0"
                     max="3"
-                    value={roundData[hole.hole_number]?.bunker_count || ''}
-                    onChange={(e) => updateHoleData(hole.hole_number, 'bunker_count', parseInt(e.target.value) || 0)}
+                    value={roundData[hole.hole_number]?.bunker_count ?? ''}
+                    onChange={(e) => updateHoleData(hole.hole_number, 'bunker_count', parseCount(e.target.value))}
                     placeholder="0"
                   />
                 </td>
@@ -152,8 +159,8 @@ const ManualScore = () => {
                     type="number"
                     min="0"
                     max="3"
-                    value={roundData[hole.hole_number]?.penalty_count || ''}
-                    onChange={(e) => updateHoleData(hole.hole_number, 'penalty_count', parseInt(e.target.value) || 0)}
+                    value={roundData[hole.hole_number]?.penalty_count ?? ''}
+                    onChange={(e) => updateHoleData(hole.hole_number, 'penalty_count', parseCount(e.target.value))}
                     placeholder="0"
                   />
                 </td>

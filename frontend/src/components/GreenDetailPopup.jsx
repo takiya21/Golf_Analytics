@@ -283,6 +283,11 @@ const GreenStrategyNotes = ({ holeNumber }) => {
     setIsEditing(false);
   };
 
+  const handleCancel = () => {
+    setNotes(localStorage.getItem(storageKey) || '');
+    setIsEditing(false);
+  };
+
   return (
     <div className="green-notes">
       {isEditing ? (
@@ -296,7 +301,7 @@ const GreenStrategyNotes = ({ holeNumber }) => {
           />
           <div className="green-notes-actions">
             <button className="btn btn-sm btn-primary" onClick={handleSave}>保存</button>
-            <button className="btn btn-sm btn-secondary" onClick={() => setIsEditing(false)}>キャンセル</button>
+            <button className="btn btn-sm btn-secondary" onClick={handleCancel}>キャンセル</button>
           </div>
         </>
       ) : (

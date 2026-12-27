@@ -3,6 +3,7 @@
  * 
  * 各ホールの tee（ティーグラウンド）と green（グリーン中心）の緯度経度。
  * Google Maps 航空写真で実際の座標に合わせて調整してください。
+ * needsReview: ティー〜グリーンの直線距離がヤード表示より明らかに長く、座標の確認が必要なホール
  */
 
 export const HOLE_COORDINATES = {
@@ -33,6 +34,7 @@ export const HOLE_COORDINATES = {
   7: {
     tee:   { lat: 34.882770, lng: 137.668125 },
     green: { lat: 34.880936, lng: 137.666169 },
+    needsReview: true,
   },
   8: {
     tee:   { lat: 34.880538, lng: 137.667315 },
@@ -45,6 +47,7 @@ export const HOLE_COORDINATES = {
   10: {
     tee:   { lat: 34.887716, lng: 137.671958 },
     green: { lat: 34.887835, lng: 137.676451 },
+    needsReview: true,
   },
   11: {
     tee:   { lat: 34.889070, lng: 137.676383 },

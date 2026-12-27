@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { SHOT_CLUBS, POSITIONS, SLOPES, SHOT_RESULTS } from '../constants/shot';
+import { CLUBS, POSITIONS, SLOPES, SHOT_RESULTS } from '../constants/shot';
 
 /**
  * ショット入力モーダル
@@ -114,7 +114,7 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
         <div className="shotlog-modal-section">
           <label className="shotlog-modal-label">🏌️ 使用クラブ *</label>
           <div className="shotlog-club-grid">
-            {SHOT_CLUBS.map((c) => (
+            {CLUBS.map((c) => (
               <button
                 key={c}
                 className={`shotlog-club-btn ${club === c ? 'active' : ''}`}

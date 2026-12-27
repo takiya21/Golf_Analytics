@@ -1,19 +1,18 @@
-import { useState, useMemo, useCallback, useEffect } from 'react';
-import { isPutt, isOb } from '../constants/shot';
-import { COURSE, getHole } from '../data/course';
+import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import { loadRounds, saveRounds } from '../storage/rounds';
 import { loadShotLog, saveShotLog } from '../storage/shotLogs';
 import { toLocalDateString } from '../utils/date';
+import { applyShotLogToRounds } from '../utils/shotLogSync';
 
 /** 1ホール分のショットログの読み書きと、表示する日付の選択を管理する */
-export function useShotLog(currentHoleNumber) {
+export function useShotLog(currentHoleNumber, onRoundsChanged) {
   // ── ショットログ state ──
   // LocalStorage キー: golfys_shotlog_<holeNumber>
   // 保存形式: { "YYYY-MM-DD": [shot, ...], ... }（日付別にグループ化）
   // 今日の日付文字列
   const todayStr = toLocalDateString();
 
-  const [shotLogByDate, setShotLogByDate] = useState(() => loadShotLog(currentHoleNumber, todayStr));
+  const [shotLogByDate, setShotLogByDate] = useState(() => loadShotLog(currentHoleNumber));
 
   // 選択中の日付（複数選択対応）
   const [selectedDates, setSelectedDates] = useState([todayStr]);
@@ -74,72 +73,24 @@ export function useShotLog(currentHoleNumber) {
     return combined;
   }, [shotLogByDate, selectedDates]);
 
-  // 編集・削除対象の日付を特定するためのアクティブ編集日付
-  // （パネルから操作される場合、ショットの _date を使う）
+  // 新しいショットは今日のログに追加されるので、番号も今日の打数から決める
+  const nextShotNumber = (shotLogByDate[todayStr] || []).length + 1;
 
-  // ショットログをローカルストレージに同期
+  // ログが変わったときだけ保存し、変わった日付のスコアに反映する。
+  // 画面を開いただけでは反映しない（手直しや削除を元に戻さないため）。
+  const savedLogRef = useRef(shotLogByDate);
   useEffect(() => {
-    saveShotLog(currentHoleNumber, shotLogByDate);
-  }, [shotLogByDate, currentHoleNumber]);
+    const before = savedLogRef.current;
+    if (before === shotLogByDate) return;
+    savedLogRef.current = shotLogByDate;
+    if (!saveShotLog(currentHoleNumber, shotLogByDate)) return;
 
-  // ── ショットログからスコアを自動記録 ──
-  useEffect(() => {
-    if (!getHole(currentHoleNumber)) return;
+    const changedDates = [...new Set([...Object.keys(before), ...Object.keys(shotLogByDate)])]
+      .filter((d) => before[d] !== shotLogByDate[d]);
     const rounds = loadRounds();
-    let updated = false;
-
-    Object.entries(shotLogByDate).forEach(([date, shots]) => {
-      if (!shots || shots.length === 0) return;
-      const shotCount = shots.length;
-      const puttCount = shots.filter(isPutt).length;
-      const obCount = shots.filter(isOb).length;
-      const bunkerCount = shots.filter(s => s.positionType === 'bunker').length;
-      const firstClub = shots[0]?.club || '-';
-      // フェアウェイキープ判定: 2打目がフェアウェイなら〇
-      const secondShot = shots[1];
-      let fwKept = '-';
-      if (secondShot) {
-        if (secondShot.positionType === 'fairway') fwKept = '〇';
-        else if (secondShot.positionType === 'rough') fwKept = '左'; // 簡易判定
-      }
-
-      const holeScore = {
-        score: shotCount,
-        putts: puttCount,
-        first_club: firstClub,
-        fairway_kept: fwKept,
-        ob_count: obCount,
-        bunker_count: bunkerCount,
-        penalty_count: obCount,
-        _from_shotlog: true, // ショットログから自動記録のマーカー
-      };
-
-      let existingRound = rounds.find(r => r.play_date === date);
-      if (existingRound) {
-        // 既存ラウンドのこのホールにショットログデータを更新
-        const existingHole = existingRound.holes[currentHoleNumber];
-        if (!existingHole || existingHole._from_shotlog) {
-          existingRound.holes[currentHoleNumber] = holeScore;
-          updated = true;
-        }
-      } else {
-        rounds.push({
-          id: Date.now() + Math.random(),
-          course_id: COURSE.id,
-          course_name: COURSE.name,
-          play_date: date,
-          holes: { [currentHoleNumber]: holeScore },
-          created_at: new Date().toISOString(),
-          _from_shotlog: true,
-        });
-        updated = true;
-      }
-    });
-
-    if (updated) {
-      saveRounds(rounds);
-    }
-  }, [shotLogByDate, currentHoleNumber]);
+    const updated = applyShotLogToRounds(rounds, currentHoleNumber, shotLogByDate, changedDates);
+    if (updated !== rounds && saveRounds(updated)) onRoundsChanged();
+  }, [shotLogByDate, currentHoleNumber, onRoundsChanged]);
 
   // ショット追加（今日の日付に追加）
   const handleAddShot = useCallback((shotData) => {
@@ -219,7 +170,7 @@ export function useShotLog(currentHoleNumber) {
   }, [selectedDates]);
 
   return {
-    shotLogByDate, shotLog, selectedDates, availableDates, shotCountByDate, isAllSelected,
+    shotLogByDate, shotLog, selectedDates, availableDates, shotCountByDate, isAllSelected, nextShotNumber,
     handleToggleDate, handleToggleAllDates, handleAddShot, handleDeleteShot, handleEditShot, handleClearShots,
   };
 }

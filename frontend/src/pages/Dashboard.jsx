@@ -1,7 +1,8 @@
 import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { loadRounds } from '../storage/rounds';
+import { formatPercent, summarizeHoles, summarizeRounds } from '../utils/roundStats';
 import '../styles/dashboard.css';
 
 const Dashboard = () => {
@@ -12,83 +13,28 @@ const Dashboard = () => {
   }, []);
 
   // 基本統計の計算
-  const stats = useMemo(() => {
-    if (rounds.length === 0) {
-      return {
-        total_rounds: 0,
-        avg_score: '-',
-        avg_putts: '-',
-        fairway_kept_rate: '-',
-        best_score: '-',
-        courses_played: 0
-      };
-    }
+  const roundStats = useMemo(
+    () => rounds.map(round => ({ ...round, ...summarizeHoles(round.holes) })),
+    [rounds]
+  );
+  const stats = useMemo(() => summarizeRounds(roundStats), [roundStats]);
+  const coursesPlayed = new Set(rounds.map(r => r.course_name)).size;
 
-    // 各ラウンドの合計スコアと合計パット数を計算
-    const roundStats = rounds.map(round => {
-      let totalScore = 0;
-      let totalPutts = 0;
-      let holeCount = 0;
-      let fairwayKept = 0;
-
-      for (const holeNum in round.holes) {
-        const hole = round.holes[holeNum];
-        if (hole && hole.score) {
-          totalScore += hole.score;
-          totalPutts += hole.putts || 0;
-          holeCount++;
-          if (hole.fairway_kept === '〇') fairwayKept++;
-        }
-      }
-
-      return {
-        id: round.id,
-        play_date: round.play_date,
-        course_name: round.course_name,
-        totalScore,
-        totalPutts,
-        holeCount,
-        fairwayKept
-      };
-    });
-
-    const avgScore = (roundStats.reduce((sum, r) => sum + r.totalScore, 0) / roundStats.length).toFixed(1);
-    const avgPutts = (roundStats.reduce((sum, r) => sum + r.totalPutts, 0) / roundStats.length).toFixed(1);
-    const bestScore = Math.min(...roundStats.map(r => r.totalScore));
-    
-    const totalFairways = roundStats.reduce((sum, r) => sum + r.holeCount, 0);
-    const totalFairwayKept = roundStats.reduce((sum, r) => sum + r.fairwayKept, 0);
-    const fairwayKeptRate = totalFairways > 0 ? ((totalFairwayKept / totalFairways) * 100).toFixed(1) : '-';
-
-    const uniqueCourses = new Set(roundStats.map(r => r.course_name)).size;
-
-    return {
-      total_rounds: roundStats.length,
-      avg_score: avgScore,
-      avg_putts: avgPutts,
-      fairway_kept_rate: fairwayKeptRate,
-      best_score: bestScore === Infinity ? '-' : bestScore,
-      courses_played: uniqueCourses,
-      roundStats
-    };
-  }, [rounds]);
-
-  // スコア推移グラフ用データ
+  // スコア推移グラフ用データ（18ホール完了したラウンドのみ）
   const chartData = useMemo(() => {
-    if (!stats.roundStats) return [];
-    return stats.roundStats.map((r, idx) => ({
+    return roundStats.filter(r => r.isComplete).map((r, idx) => ({
       date: new Date(r.play_date).toLocaleDateString('ja-JP'),
       score: r.totalScore,
       putts: r.totalPutts,
       scoreRest: Math.max(0, r.totalScore - r.totalPutts),
       roundIndex: idx + 1
     }));
-  }, [stats]);
+  }, [roundStats]);
 
   // 最近のラウンド（最大5件）
   const recentRounds = useMemo(() => {
-    return stats.roundStats ? stats.roundStats.slice(-5).reverse() : [];
-  }, [stats]);
+    return roundStats.slice(-5).reverse();
+  }, [roundStats]);
 
   // カスタムラベルレンダー関数
   const renderLabel = (props) => {
@@ -121,29 +67,34 @@ const Dashboard = () => {
           <div className="stats-grid">
             <div className="stat-card">
               <div className="stat-label">総ラウンド数</div>
-              <div className="stat-value">{stats?.total_rounds || 0}</div>
+              <div className="stat-value">{stats.totalRounds}</div>
             </div>
             <div className="stat-card">
               <div className="stat-label">平均スコア</div>
-              <div className="stat-value">{stats?.avg_score || '-'}</div>
+              <div className="stat-value">{stats.avgScore}</div>
             </div>
             <div className="stat-card">
               <div className="stat-label">平均パット数</div>
-              <div className="stat-value">{stats?.avg_putts || '-'}</div>
+              <div className="stat-value">{stats.avgPutts}</div>
             </div>
             <div className="stat-card">
               <div className="stat-label">FWキープ率</div>
-              <div className="stat-value">{stats?.fairway_kept_rate || '-'}%</div>
+              <div className="stat-value">{formatPercent(stats.fairwayRate)}</div>
             </div>
             <div className="stat-card">
               <div className="stat-label">ベストスコア</div>
-              <div className="stat-value">{stats?.best_score || '-'}</div>
+              <div className="stat-value">{stats.bestScore}</div>
             </div>
             <div className="stat-card">
               <div className="stat-label">プレーコース数</div>
-              <div className="stat-value">{stats?.courses_played || 0}</div>
+              <div className="stat-value">{coursesPlayed}</div>
             </div>
           </div>
+          {stats.completeRounds < stats.totalRounds && (
+            <p style={{ marginTop: '0.75rem', fontSize: '0.8rem', color: '#888' }}>
+              ※ スコアとパットは、18ホール完了した{stats.completeRounds}ラウンドで計算しています
+            </p>
+          )}
         </section>
 
         {chartData.length > 0 && (
@@ -219,13 +170,13 @@ const Dashboard = () => {
                     <div className="round-preview-info">
                       <h3>{round.course_name || 'Unknown Course'}</h3>
                       <p className="date">{round.play_date}</p>
-                      <p className="score">スコア: {round.totalScore}</p>
+                      <p className="score">スコア: {round.totalScore}{!round.isComplete && `（${round.holeCount}ホール）`}</p>
                       <p className="putts">パット: {round.totalPutts}</p>
                     </div>
                   </Link>
                 ))}
               </div>
-              {stats.total_rounds > 5 && (
+              {stats.totalRounds > 5 && (
                 <Link to="/rounds" className="link-more">すべてのラウンドを表示 →</Link>
               )}
             </>

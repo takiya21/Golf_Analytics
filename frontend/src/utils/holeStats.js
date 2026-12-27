@@ -1,3 +1,5 @@
+import { countsForFairway, greenResult, hasPutts, percent } from './roundStats';
+
 /** 1ホール分の履歴から成績統計を計算する */
 export function calcHoleStats(holeHistory, par) {
   if (!par || holeHistory.length === 0) {
@@ -5,22 +7,15 @@ export function calcHoleStats(holeHistory, par) {
       bestScore: '-',
       avgScore: '-',
       roundCount: 0,
-      eagle: { count: 0, percentage: 0 },
-      birdie: { count: 0, percentage: 0 },
       par: { count: 0, percentage: 0 },
       bogey: { count: 0, percentage: 0 },
-      tripleBogie: { count: 0, percentage: 0 },
-      extraBogie: { count: 0, percentage: 0 },
       avgPutts: '-',
       totalOB: { count: 0, percentage: 0 },
       totalBunker: { count: 0, percentage: 0 },
       totalPenalty: { count: 0, percentage: 0 },
-      parOnRate: 0,
-      bogeyOnRate: 0,
-      fairwayKeptRate: 0,
-      fairwayLeftRate: 0,
-      fairwayRightRate: 0,
-      fairwayShortRate: 0,
+      parOnRate: null,
+      bogeyOnRate: null,
+      fairwayCount: 0,
       birdieOrBetter: { count: 0, percentage: 0 },
       doubleBogey: { count: 0, percentage: 0 },
       tripleBogey: { count: 0, percentage: 0 },
@@ -30,11 +25,11 @@ export function calcHoleStats(holeHistory, par) {
 
   const holePar = par;
   const scores = holeHistory.map(h => h.score);
-  const putts = holeHistory.map(h => h.putts);
+  const putts = holeHistory.filter(hasPutts).map(h => h.putts);
 
   const bestScore = Math.min(...scores);
   const avgScore = (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(2);
-  const avgPutts = (putts.reduce((a, b) => a + b, 0) / putts.length).toFixed(2);
+  const avgPutts = putts.length > 0 ? (putts.reduce((a, b) => a + b, 0) / putts.length).toFixed(2) : '-';
   const roundCount = scores.length;
 
   // スコア分類
@@ -50,27 +45,19 @@ export function calcHoleStats(holeHistory, par) {
   const bunkerCount = holeHistory.reduce((sum, h) => sum + (h.bunker_count || 0), 0);
   const penaltyCount = holeHistory.reduce((sum, h) => sum + (h.penalty_count || 0), 0);
 
-  // フェアウェイキープ集計
-  const fairwayKeptCount = holeHistory.filter(h => h.fairway_kept === '〇').length;
-  const fairwayLeftCount = holeHistory.filter(h => h.fairway_kept === '左').length;
-  const fairwayRightCount = holeHistory.filter(h => h.fairway_kept === '右').length;
-  const fairwayShortCount = holeHistory.filter(h => h.fairway_kept === 'ショート').length;
+  // フェアウェイキープ集計（Par3・未入力は除く）
+  const fairway = holeHistory.filter(h => countsForFairway(h, holePar));
+  const fairwayRate = (value) => percent(fairway.filter(h => h.fairway_kept === value).length, fairway.length);
 
   // 割合計算関数
   const calcPercentage = (count) => {
     return roundCount > 0 ? ((count / roundCount) * 100).toFixed(1) : 0;
   };
 
-  // パーオン率（ショット数 = score - putts が par - 2 以下）
-  const parOnCount = holeHistory.filter(h => (h.score - h.putts) <= (holePar - 2)).length;
-  const parOnRate = calcPercentage(parOnCount);
-
-  // ボギーオン率（ショット数 = score - putts が par - 1 以下、かつパーオンでない）
-  const bogeyOnCount = holeHistory.filter(h => {
-    const shotsToGreen = h.score - h.putts;
-    return shotsToGreen === (holePar - 1);
-  }).length;
-  const bogeyOnRate = calcPercentage(bogeyOnCount);
+  // パーオン率・ボギーオン率（パット未入力の回は除く）
+  const greens = holeHistory.map(h => greenResult(h, holePar)).filter(Boolean);
+  const parOnRate = percent(greens.filter(g => g === 'par').length, greens.length);
+  const bogeyOnRate = percent(greens.filter(g => g === 'bogey').length, greens.length);
 
   return {
     bestScore,
@@ -88,10 +75,12 @@ export function calcHoleStats(holeHistory, par) {
     totalPenalty: { count: penaltyCount, percentage: calcPercentage(penaltyCount) },
     parOnRate,
     bogeyOnRate,
-    fairwayKeptRate: calcPercentage(fairwayKeptCount),
-    fairwayLeftRate: calcPercentage(fairwayLeftCount),
-    fairwayRightRate: calcPercentage(fairwayRightCount),
-    fairwayShortRate: calcPercentage(fairwayShortCount)
+    fairwayCount: fairway.length,
+    fairwayKeptRate: fairwayRate('〇'),
+    fairwayLeftRate: fairwayRate('左'),
+    fairwayRightRate: fairwayRate('右'),
+    fairwayShortRate: fairwayRate('ショート'),
+    fairwayMissRate: fairwayRate('外れ')
   };
 }
 

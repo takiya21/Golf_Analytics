@@ -7,6 +7,7 @@ import {
 } from 'recharts';
 import { getPar } from '../data/course';
 import { loadRounds } from '../storage/rounds';
+import { formatPercent, greenResult, percent, playedHoles, summarizeHoles, summarizeRounds } from '../utils/roundStats';
 import '../styles/scoreAnalysis.css';
 
 const COLORS_PIE = ['#4ecdc4', '#ff6b6b', '#f8b500', '#667eea', '#e67e22', '#e74c3c'];
@@ -24,91 +25,37 @@ const ScoreAnalysis = () => {
   const overallStats = useMemo(() => {
     if (rounds.length === 0) return null;
 
-    const roundSummaries = rounds.map(round => {
-      let totalScore = 0, totalPutts = 0, holeCount = 0;
-      let fwKept = 0, fwTotal = 0, obCount = 0, bunkerCount = 0, penaltyCount = 0;
-      let birdieOrBetter = 0, parCount = 0, bogeyCount = 0, doubleCount = 0, tripleCount = 0, quadPlusCount = 0;
-      let parOnCount = 0, bogeyOnCount = 0;
+    const roundSummaries = rounds.map(round => ({
+      id: round.id, date: round.play_date, ...summarizeHoles(round.holes)
+    }));
+    const holes = rounds.flatMap(round => playedHoles(round.holes));
+    const totalHoles = holes.length;
+    const sumOf = (key) => holes.reduce((s, h) => s + (h[key] || 0), 0);
+    const countDiff = (test) => holes.filter(h => test(h.score - h.par)).length;
+    const rate = (count) => percent(count, totalHoles) ?? 0;
 
-      for (let h = 1; h <= 18; h++) {
-        const hole = round.holes[h];
-        if (!hole || !hole.score) continue;
-        const par = getPar(h);
-        totalScore += hole.score;
-        totalPutts += hole.putts || 0;
-        holeCount++;
-        obCount += hole.ob_count || 0;
-        bunkerCount += hole.bunker_count || 0;
-        penaltyCount += hole.penalty_count || 0;
-        if (hole.fairway_kept) {
-          fwTotal++;
-          if (hole.fairway_kept === '〇') fwKept++;
-        }
-        const diff = hole.score - par;
-        if (diff <= -1) birdieOrBetter++;
-        else if (diff === 0) parCount++;
-        else if (diff === 1) bogeyCount++;
-        else if (diff === 2) doubleCount++;
-        else if (diff === 3) tripleCount++;
-        else quadPlusCount++;
+    const totalBirdie = countDiff(d => d <= -1);
+    const totalPar = countDiff(d => d === 0);
+    const totalBogey = countDiff(d => d === 1);
+    const totalDouble = countDiff(d => d === 2);
+    const totalTriple = countDiff(d => d === 3);
+    const totalQuadPlus = countDiff(d => d >= 4);
 
-        // パーオン・ボギーオン（ショット数 = score - putts）
-        const shotsToGreen = hole.score - (hole.putts || 0);
-        if (shotsToGreen <= par - 2) parOnCount++;
-        else if (shotsToGreen === par - 1) bogeyOnCount++;
-      }
-
-      const outScore = Array.from({ length: 9 }, (_, i) => round.holes[i + 1]?.score || 0).reduce((a, b) => a + b, 0);
-      const inScore = Array.from({ length: 9 }, (_, i) => round.holes[i + 10]?.score || 0).reduce((a, b) => a + b, 0);
-
-      return {
-        id: round.id,
-        date: round.play_date,
-        totalScore, totalPutts, holeCount,
-        outScore, inScore,
-        fwKept, fwTotal, obCount, bunkerCount, penaltyCount,
-        birdieOrBetter, parCount, bogeyCount, doubleCount, tripleCount, quadPlusCount,
-        parOnCount, bogeyOnCount
-      };
-    });
-
-    const totalRounds = roundSummaries.length;
-    const scores = roundSummaries.map(r => r.totalScore);
-    const avgScore = (scores.reduce((a, b) => a + b, 0) / totalRounds).toFixed(1);
-    const bestScore = Math.min(...scores);
-    const worstScore = Math.max(...scores);
-    const avgPutts = (roundSummaries.reduce((s, r) => s + r.totalPutts, 0) / totalRounds).toFixed(1);
-
-    const totalFwTotal = roundSummaries.reduce((s, r) => s + r.fwTotal, 0);
-    const totalFwKept = roundSummaries.reduce((s, r) => s + r.fwKept, 0);
-    const fwRate = totalFwTotal > 0 ? ((totalFwKept / totalFwTotal) * 100).toFixed(1) : '-';
-
-    const totalOB = roundSummaries.reduce((s, r) => s + r.obCount, 0);
-    const totalBunker = roundSummaries.reduce((s, r) => s + r.bunkerCount, 0);
-    const totalPenalty = roundSummaries.reduce((s, r) => s + r.penaltyCount, 0);
-
-    const totalBirdie = roundSummaries.reduce((s, r) => s + r.birdieOrBetter, 0);
-    const totalPar = roundSummaries.reduce((s, r) => s + r.parCount, 0);
-    const totalBogey = roundSummaries.reduce((s, r) => s + r.bogeyCount, 0);
-    const totalDouble = roundSummaries.reduce((s, r) => s + r.doubleCount, 0);
-    const totalTriple = roundSummaries.reduce((s, r) => s + r.tripleCount, 0);
-    const totalQuadPlus = roundSummaries.reduce((s, r) => s + r.quadPlusCount, 0);
-    const totalHoles = totalBirdie + totalPar + totalBogey + totalDouble + totalTriple + totalQuadPlus;
-
-    const totalParOn = roundSummaries.reduce((s, r) => s + r.parOnCount, 0);
-    const totalBogeyOn = roundSummaries.reduce((s, r) => s + r.bogeyOnCount, 0);
+    // パーオン・ボギーオンは、パットが入力されたホールだけで計算する
+    const greens = holes.map(h => greenResult(h, h.par)).filter(Boolean);
+    const parOn = greens.filter(g => g === 'par').length;
+    const bogeyOn = greens.filter(g => g === 'bogey').length;
 
     return {
-      totalRounds, avgScore, bestScore, worstScore, avgPutts, fwRate,
-      totalOB, totalBunker, totalPenalty,
-      birdieRate: totalHoles > 0 ? ((totalBirdie / totalHoles) * 100).toFixed(1) : 0,
-      parRate: totalHoles > 0 ? ((totalPar / totalHoles) * 100).toFixed(1) : 0,
-      bogeyRate: totalHoles > 0 ? ((totalBogey / totalHoles) * 100).toFixed(1) : 0,
-      doubleRate: totalHoles > 0 ? ((totalDouble / totalHoles) * 100).toFixed(1) : 0,
-      tripleRate: totalHoles > 0 ? ((totalTriple / totalHoles) * 100).toFixed(1) : 0,
-      quadPlusRate: totalHoles > 0 ? ((totalQuadPlus / totalHoles) * 100).toFixed(1) : 0,
-      parOnRate: totalHoles > 0 ? ((totalParOn / totalHoles) * 100).toFixed(1) : 0,
-      bogeyOnRate: totalHoles > 0 ? ((totalBogeyOn / totalHoles) * 100).toFixed(1) : 0,
+      ...summarizeRounds(roundSummaries),
+      totalHoles,
+      totalOB: sumOf('ob_count'), totalBunker: sumOf('bunker_count'), totalPenalty: sumOf('penalty_count'),
+      puttsPer18: greens.length > 0 ? sumOf('putts') / greens.length * 18 : null,
+      birdieRate: rate(totalBirdie), parRate: rate(totalPar), bogeyRate: rate(totalBogey),
+      doubleRate: rate(totalDouble), tripleRate: rate(totalTriple), quadPlusRate: rate(totalQuadPlus),
+      parOnRate: percent(parOn, greens.length),
+      bogeyOnRate: percent(bogeyOn, greens.length),
+      bogeyOnOrBetterRate: percent(parOn + bogeyOn, greens.length),
       totalBirdie, totalPar, totalBogey, totalDouble, totalTriple, totalQuadPlus,
       roundSummaries
     };
@@ -117,7 +64,7 @@ const ScoreAnalysis = () => {
   // ===================== スコア推移グラフデータ =====================
   const trendData = useMemo(() => {
     if (!overallStats) return [];
-    return overallStats.roundSummaries.map((r, i) => ({
+    return overallStats.roundSummaries.filter(r => r.isComplete).map((r, i) => ({
       label: new Date(r.date).toLocaleDateString('ja-JP', { month: 'short', day: 'numeric' }),
       score: r.totalScore,
       putts: r.totalPutts,
@@ -151,10 +98,11 @@ const ScoreAnalysis = () => {
       rounds.forEach(round => {
         const hole = round.holes[holeNum];
         if (!hole || !hole.score) return;
+        const result = greenResult(hole, par);
+        if (!result) return;
         total++;
-        const shotsToGreen = hole.score - (hole.putts || 0);
-        if (shotsToGreen <= par - 2) parOnCount++;
-        else if (shotsToGreen === par - 1) bogeyOnCount++;
+        if (result === 'par') parOnCount++;
+        else if (result === 'bogey') bogeyOnCount++;
       });
 
       return {
@@ -215,12 +163,12 @@ const ScoreAnalysis = () => {
     if (!overallStats) return [];
     const rs = overallStats;
     // 各スキルを0-100スケールに正規化
-    const parOnPct = parseFloat(rs.parOnRate);
-    const fwPct = rs.fwRate !== '-' ? parseFloat(rs.fwRate) : 0;
+    const parOnPct = parseFloat(rs.parOnRate ?? 0);
+    const fwPct = parseFloat(rs.fairwayRate ?? 0);
     // パット: 平均36パットを基準（低いほど良い）
-    const puttScore = Math.max(0, Math.min(100, (36 - parseFloat(rs.avgPutts)) / 36 * 100 + 50));
+    const puttScore = Math.max(0, Math.min(100, (36 - (rs.puttsPer18 ?? 36)) / 36 * 100 + 50));
     // OBなし率
-    const totalHoles = rs.roundSummaries.reduce((s, r) => s + r.holeCount, 0);
+    const { totalHoles } = rs;
     const obFreeRate = totalHoles > 0 ? ((totalHoles - rs.totalOB) / totalHoles * 100) : 100;
     // バンカー回避率
     const bunkerFreeRate = totalHoles > 0 ? ((totalHoles - rs.totalBunker) / totalHoles * 100) : 100;
@@ -244,15 +192,6 @@ const ScoreAnalysis = () => {
       best: sorted.slice(-3).reverse().map(h => ({ ...h, diff: h.diff }))
     };
   }, [holeAvgData]);
-
-  // ===================== OUT / IN 比較 =====================
-  const outInData = useMemo(() => {
-    if (!overallStats || overallStats.roundSummaries.length === 0) return null;
-    const rs = overallStats.roundSummaries;
-    const avgOut = (rs.reduce((s, r) => s + r.outScore, 0) / rs.length).toFixed(1);
-    const avgIn = (rs.reduce((s, r) => s + r.inScore, 0) / rs.length).toFixed(1);
-    return { avgOut, avgIn };
-  }, [overallStats]);
 
   // ===================== 描画 =====================
   if (rounds.length === 0) {
@@ -296,29 +235,34 @@ const ScoreAnalysis = () => {
           </div>
           <div className="summary-card accent-teal">
             <span className="summary-label">FWキープ率</span>
-            <span className="summary-value">{overallStats.fwRate}%</span>
+            <span className="summary-value">{formatPercent(overallStats.fairwayRate)}</span>
           </div>
           <div className="summary-card accent-red">
             <span className="summary-label">総ラウンド数</span>
             <span className="summary-value">{overallStats.totalRounds}</span>
           </div>
         </div>
+        {overallStats.completeRounds < overallStats.totalRounds && (
+          <p style={{ marginTop: '0.75rem', fontSize: '0.8rem', color: '#888' }}>
+            ※ スコアとパットは、18ホール完了した{overallStats.completeRounds}ラウンドで計算しています
+          </p>
+        )}
       </section>
 
       {/* ===== OUT / IN 比較 ===== */}
-      {outInData && (
+      {(overallStats.avgOut !== '-' || overallStats.avgIn !== '-') && (
         <section className="analysis-section">
           <h2>🔄 OUT / IN 比較</h2>
           <div className="out-in-compare">
             <div className="out-in-card">
               <span className="out-in-label">OUT (1〜9H)</span>
-              <span className="out-in-value">{outInData.avgOut}</span>
+              <span className="out-in-value">{overallStats.avgOut}</span>
               <span className="out-in-par">Par 36</span>
             </div>
             <div className="out-in-divider">vs</div>
             <div className="out-in-card">
               <span className="out-in-label">IN (10〜18H)</span>
-              <span className="out-in-value">{outInData.avgIn}</span>
+              <span className="out-in-value">{overallStats.avgIn}</span>
               <span className="out-in-par">Par 36</span>
             </div>
           </div>
@@ -396,17 +340,17 @@ const ScoreAnalysis = () => {
           <div className="on-rate-summary">
             <div className="on-rate-card par-on">
               <span className="on-rate-label">パーオン率</span>
-              <span className="on-rate-value">{overallStats.parOnRate}%</span>
+              <span className="on-rate-value">{formatPercent(overallStats.parOnRate)}</span>
               <span className="on-rate-desc">ショット数 ≤ Par - 2</span>
             </div>
             <div className="on-rate-card bogey-on">
               <span className="on-rate-label">ボギーオン率</span>
-              <span className="on-rate-value">{overallStats.bogeyOnRate}%</span>
+              <span className="on-rate-value">{formatPercent(overallStats.bogeyOnRate)}</span>
               <span className="on-rate-desc">ショット数 = Par - 1</span>
             </div>
             <div className="on-rate-card combined">
               <span className="on-rate-label">ボギーオン以上</span>
-              <span className="on-rate-value">{(parseFloat(overallStats.parOnRate) + parseFloat(overallStats.bogeyOnRate)).toFixed(1)}%</span>
+              <span className="on-rate-value">{formatPercent(overallStats.bogeyOnOrBetterRate)}</span>
               <span className="on-rate-desc">パーオン + ボギーオン</span>
             </div>
           </div>
@@ -536,7 +480,7 @@ const ScoreAnalysis = () => {
                 <span className="rank">#{i + 1}</span>
                 <span className="rank-hole">Hole {h.holeNum}</span>
                 <span className="rank-info">Par {h.par} / 平均 {h.avg}</span>
-                <span className="rank-diff">+{h.diff.toFixed(1)}</span>
+                <span className="rank-diff">{h.diff >= 0 ? '+' : ''}{h.diff.toFixed(1)}</span>
               </div>
             ))}
           </div>
@@ -562,19 +506,19 @@ const ScoreAnalysis = () => {
             <span className="trouble-icon">🚫</span>
             <span className="trouble-label">OB</span>
             <span className="trouble-value">{overallStats.totalOB}回</span>
-            <span className="trouble-avg">平均 {(overallStats.totalOB / overallStats.totalRounds).toFixed(1)} / R</span>
+            <span className="trouble-avg">18Hあたり {(overallStats.totalOB / (overallStats.totalHoles || 1) * 18).toFixed(1)}</span>
           </div>
           <div className="trouble-card bunker">
             <span className="trouble-icon">🏖️</span>
             <span className="trouble-label">バンカー</span>
             <span className="trouble-value">{overallStats.totalBunker}回</span>
-            <span className="trouble-avg">平均 {(overallStats.totalBunker / overallStats.totalRounds).toFixed(1)} / R</span>
+            <span className="trouble-avg">18Hあたり {(overallStats.totalBunker / (overallStats.totalHoles || 1) * 18).toFixed(1)}</span>
           </div>
           <div className="trouble-card penalty">
             <span className="trouble-icon">🟡</span>
             <span className="trouble-label">ペナルティ</span>
             <span className="trouble-value">{overallStats.totalPenalty}回</span>
-            <span className="trouble-avg">平均 {(overallStats.totalPenalty / overallStats.totalRounds).toFixed(1)} / R</span>
+            <span className="trouble-avg">18Hあたり {(overallStats.totalPenalty / (overallStats.totalHoles || 1) * 18).toFixed(1)}</span>
           </div>
         </div>
       </section>

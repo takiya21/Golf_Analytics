@@ -1,21 +1,21 @@
+import { readJson, writeJson } from './json';
+
 const keyOf = (holeNumber) => `golfys_shotlog_${holeNumber}`;
+
+/** 日付を持たない旧形式のログを入れておくキー */
+export const UNKNOWN_DATE = 'unknown';
 
 /**
  * 1ホール分のショットログを読み込む。
  * 形式: { "YYYY-MM-DD": [shot, ...], ... }
- * @param {string} legacyDate - 日付を持たない旧形式（配列）に割り当てるキー
  */
-export function loadShotLog(holeNumber, legacyDate = 'unknown') {
-  try {
-    const parsed = JSON.parse(localStorage.getItem(keyOf(holeNumber)) || '{}');
-    if (Array.isArray(parsed)) return parsed.length > 0 ? { [legacyDate]: parsed } : {};
-    return parsed && typeof parsed === 'object' ? parsed : {};
-  } catch {
-    return {};
-  }
+export function loadShotLog(holeNumber) {
+  const saved = readJson(keyOf(holeNumber), {}, (v) => v !== null && typeof v === 'object');
+  if (Array.isArray(saved)) return saved.length > 0 ? { [UNKNOWN_DATE]: saved } : {};
+  return saved;
 }
 
-/** 1ホール分のショットログを保存する */
+/** 1ホール分のショットログを保存する。成功したら true */
 export function saveShotLog(holeNumber, shotLogByDate) {
-  localStorage.setItem(keyOf(holeNumber), JSON.stringify(shotLogByDate));
+  return writeJson(keyOf(holeNumber), shotLogByDate);
 }

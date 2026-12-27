@@ -1,4 +1,5 @@
 import React from 'react';
+import { formatPercent } from '../../utils/roundStats';
 
 /** ホールの成績統計（スコア別・パーオン率・FWキープ） */
 const HoleStatsTable = ({ stats }) => (
@@ -67,8 +68,8 @@ const HoleStatsTable = ({ stats }) => (
                 </thead>
                 <tbody>
                   <tr>
-                    <td className="stats-percentage">{stats.parOnRate}%</td>
-                    <td className="stats-percentage">{stats.bogeyOnRate}%</td>
+                    <td className="stats-percentage">{formatPercent(stats.parOnRate)}</td>
+                    <td className="stats-percentage">{formatPercent(stats.bogeyOnRate)}</td>
                     <td className="stats-percentage">{stats.totalOB.percentage}%</td>
                     <td className="stats-percentage">{stats.totalBunker.percentage}%</td>
                     <td className="stats-percentage">{stats.totalPenalty.percentage}%</td>
@@ -77,27 +78,31 @@ const HoleStatsTable = ({ stats }) => (
               </table>
             </div>
 
-            <div className="stats-transposed-section">
-              <h3>FW統計</h3>
-              <table className="stats-table-transposed">
-                <thead>
-                  <tr>
-                    <th>FWキープ</th>
-                    <th>左</th>
-                    <th>右</th>
-                    <th>ショート</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td className="stats-percentage">{stats.fairwayKeptRate}%</td>
-                    <td className="stats-percentage">{stats.fairwayLeftRate}%</td>
-                    <td className="stats-percentage">{stats.fairwayRightRate}%</td>
-                    <td className="stats-percentage">{stats.fairwayShortRate}%</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            {stats.fairwayCount > 0 && (
+              <div className="stats-transposed-section">
+                <h3>FW統計</h3>
+                <table className="stats-table-transposed">
+                  <thead>
+                    <tr>
+                      <th>FWキープ</th>
+                      <th>左</th>
+                      <th>右</th>
+                      <th>ショート</th>
+                      <th>外れ</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td className="stats-percentage">{formatPercent(stats.fairwayKeptRate)}</td>
+                      <td className="stats-percentage">{formatPercent(stats.fairwayLeftRate)}</td>
+                      <td className="stats-percentage">{formatPercent(stats.fairwayRightRate)}</td>
+                      <td className="stats-percentage">{formatPercent(stats.fairwayShortRate)}</td>
+                      <td className="stats-percentage">{formatPercent(stats.fairwayMissRate)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            )}
           </>
         )}
       </div>
