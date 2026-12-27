@@ -239,6 +239,15 @@
 
 .section-header-row h2 {
   margin: 0;
+  white-space: nowrap;
+}
+
+/* 見出しが折り返さないよう、ボタンは文字の幅だけにする */
+.section-header-row .btn {
+  flex: none;
+  width: auto;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.85rem;
 }
 
 .btn-sm {

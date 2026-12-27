@@ -4,6 +4,13 @@
   min-height: 100vh;
 }
 
+/* 見出しと同じ書体にそろえる */
+.navbar,
+.footer {
+  font-family: var(--font-heading);
+  font-weight: 800;
+}
+
 .navbar {
   position: sticky;
   top: 0;
@@ -29,7 +36,6 @@
 
 .nav-logo {
   font-size: 1.5rem;
-  font-weight: bold;
   color: white;
   text-decoration: none;
   transition: opacity 0.3s;
@@ -52,7 +58,6 @@
 .nav-link {
   color: white;
   text-decoration: none;
-  font-weight: 500;
   transition: opacity 0.3s;
   padding: 0.5rem 1rem;
   border-radius: 4px;
@@ -65,7 +70,6 @@
 
 .nav-link.active {
   border-bottom-color: white;
-  font-weight: 700;
 }
 
 .main-content {
