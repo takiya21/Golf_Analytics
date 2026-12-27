@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { POSITIONS, SLOPES, SHOT_RESULTS } from '../constants/shot';
+import { PENALTIES, POSITIONS, SLOPES, SHOT_RESULTS, countStrokes, isHoledOut, isScorable } from '../constants/shot';
 import { shotDistanceYards } from '../utils/geo';
 
 /**
@@ -7,7 +7,7 @@ import { shotDistanceYards } from '../utils/geo';
  * 記録された全ショットの一覧と、クラブ別平均飛距離を表示
  * 各ショットをタップで編集、スワイプ/ボタンで削除
  */
-const ShotLogPanel = ({ shots, onDeleteShot, onClearAll, onEditShot, selectedDates, dateColorMap }) => {
+const ShotLogPanel = ({ shots, onToggleHoleOut, onDeleteShot, onClearAll, onEditShot, selectedDates, dateColorMap }) => {
   // 複数日付表示中か
   const isMultiDate = selectedDates && selectedDates.length > 1;
 
@@ -55,6 +55,11 @@ const ShotLogPanel = ({ shots, onDeleteShot, onClearAll, onEditShot, selectedDat
     return shotsWithDistance.reduce((sum, s) => sum + (s.distance || 0), 0);
   }, [shotsWithDistance]);
 
+  const date = shots[0]?._date;
+  const holedOut = isHoledOut(shots, date);
+  // 印を付け始める前の日の記録は、常にホールアウト済みなので取り消せない
+  const canToggleHoleOut = !holedOut || !isHoledOut([{}], date);
+
   // ショット種別のアイコンと色
   const shotTypeInfo = {
     normal: { label: '通常', color: '#1f6b3f' },
@@ -85,13 +90,27 @@ const ShotLogPanel = ({ shots, onDeleteShot, onClearAll, onEditShot, selectedDat
     <div className="shotlog-panel">
       {/* ヘッダー */}
       <div className="shotlog-panel-header">
-        <h3>ショットログ ({shots.length}打){isMultiDate && <span className="shotlog-header-date"> - {selectedDates.length}日分</span>}</h3>
+        <h3>ショットログ ({countStrokes(shots)}打){isMultiDate && <span className="shotlog-header-date"> - {selectedDates.length}日分</span>}</h3>
         {onClearAll && (
           <button className="shotlog-clear-btn" onClick={onClearAll}>
             全消去
           </button>
         )}
       </div>
+
+      {/* ホールアウト（1日分を表示しているときだけ） */}
+      {!isMultiDate && (
+        <div className="shotlog-hole-out">
+          <p>
+            {!holedOut ? 'ホールアウトすると、スコアに反映されます'
+              : isScorable(shots, date) ? 'ホールアウト済み'
+              : 'ホールアウト済み。クラブを入力するとスコアに反映されます'}
+          </p>
+          {canToggleHoleOut && (
+            <button type="button" onClick={() => onToggleHoleOut(date)}>{holedOut ? '取り消す' : 'ホールアウト'}</button>
+          )}
+        </div>
+      )}
 
       {/* 合計距離 */}
       <div className="shotlog-total-distance">
@@ -152,7 +171,7 @@ const ShotLogPanel = ({ shots, onDeleteShot, onClearAll, onEditShot, selectedDat
                     className="shotlog-type-badge"
                     style={{ backgroundColor: typeInfo.color }}
                   >
-                    {typeInfo.label}
+                    {shot.penalty ? `${PENALTIES[shot.penalty].label} +${PENALTIES[shot.penalty].strokes}` : typeInfo.label}
                   </span>
                 </div>
                 {/* 2行目: 傾斜 + ショット結果 */}

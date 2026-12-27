@@ -1,8 +1,33 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from 'react';
+import { countStrokes, isHoledOut, numberShots } from '../constants/shot';
 import { loadRounds, saveRounds } from '../storage/rounds';
 import { loadShotLog, saveShotLog } from '../storage/shotLogs';
 import { toLocalDateString } from '../utils/date';
 import { applyShotLogToRounds } from '../utils/shotLogSync';
+
+/** id のショットに patch を反映したログを返す。見つからなければ元のログをそのまま返す */
+const patchById = (log, id, patch) => {
+  const date = Object.keys(log).find((d) => log[d].some((s) => s.id === id));
+  if (!date) return log; // 既に削除されている
+  return { ...log, [date]: numberShots(log[date].map((s) => (s.id === id ? { ...s, ...patch } : s))) };
+};
+
+// 表示中のホール番号 → 画面側の更新処理
+const openLogs = new Map();
+
+/**
+ * 後から届いた位置をショットに付ける。待つ間に別のホールや画面へ移っていても保存する。
+ */
+export function attachToShot(holeNumber, id, patch) {
+  const updateOpen = openLogs.get(holeNumber);
+  if (updateOpen) {
+    updateOpen(id, patch);
+    return;
+  }
+  const log = loadShotLog(holeNumber);
+  const updated = patchById(log, id, patch);
+  if (updated !== log) saveShotLog(holeNumber, updated);
+}
 
 /** 1ホール分のショットログの読み書きと、表示する日付の選択を管理する */
 export function useShotLog(currentHoleNumber, onRoundsChanged) {
@@ -28,7 +53,7 @@ export function useShotLog(currentHoleNumber, onRoundsChanged) {
   const shotCountByDate = useMemo(() => {
     const counts = {};
     availableDates.forEach((d) => {
-      counts[d] = (shotLogByDate[d] || []).length;
+      counts[d] = countStrokes(shotLogByDate[d] || []);
     });
     return counts;
   }, [shotLogByDate, availableDates]);
@@ -74,7 +99,7 @@ export function useShotLog(currentHoleNumber, onRoundsChanged) {
   }, [shotLogByDate, selectedDates]);
 
   // 新しいショットは今日のログに追加されるので、番号も今日の打数から決める
-  const nextShotNumber = (shotLogByDate[todayStr] || []).length + 1;
+  const nextShotNumber = countStrokes(shotLogByDate[todayStr] || []) + 1;
 
   // ログが変わったときだけ保存し、変わった日付のスコアに反映する。
   // 画面を開いただけでは反映しない（手直しや削除を元に戻さないため）。
@@ -97,7 +122,7 @@ export function useShotLog(currentHoleNumber, onRoundsChanged) {
     const dateKey = todayStr;
     setShotLogByDate((prev) => {
       const existing = prev[dateKey] || [];
-      return { ...prev, [dateKey]: [...existing, { ...shotData, number: existing.length + 1 }] };
+      return { ...prev, [dateKey]: numberShots([...existing, shotData]) };
     });
     // 今日が選択に入っていなければ追加
     setSelectedDates((prev) => prev.includes(todayStr) ? prev : [...prev, todayStr]);
@@ -119,8 +144,7 @@ export function useShotLog(currentHoleNumber, onRoundsChanged) {
       }
       const dateIndex = combinedIndex - offset;
 
-      const updated = existing.filter((_, i) => i !== dateIndex)
-        .map((s, i) => ({ ...s, number: i + 1 }));
+      const updated = numberShots(existing.filter((_, i) => i !== dateIndex));
       if (updated.length === 0) {
         const newState = { ...prev };
         delete newState[dateKey];
@@ -145,23 +169,37 @@ export function useShotLog(currentHoleNumber, onRoundsChanged) {
       const dateIndex = combinedIndex - offset;
 
       const existing = prev[dateKey] || [];
-      const updated = existing.map((s, i) => {
-        if (i === dateIndex) {
-          return { ...s, ...updatedData, number: i + 1 }; // 録音時刻など、編集画面に無い項目は残す
-        }
-        return s;
-      });
+      // 録音時刻など、編集画面に無い項目は残す
+      const updated = numberShots(existing.map((s, i) => (i === dateIndex ? { ...s, ...updatedData } : s)));
       return { ...prev, [dateKey]: updated };
     });
   }, [shotLog, selectedDates]);
 
-  // id を指定して一部の項目だけ書き換える（位置や音声が後から届くとき用）。
-  // 既に削除されていれば何もしない
+  // id を指定して一部の項目だけ書き換える（位置や音声が後から届くとき用）
   const handleUpdateShot = useCallback((id, patch) => {
+    setShotLogByDate((prev) => patchById(prev, id, patch));
+  }, []);
+
+  useEffect(() => {
+    openLogs.set(currentHoleNumber, handleUpdateShot);
+    return () => {
+      if (openLogs.get(currentHoleNumber) === handleUpdateShot) openLogs.delete(currentHoleNumber);
+    };
+  }, [currentHoleNumber, handleUpdateShot]);
+
+  // その日の最後のショットに、ホールアウトの印を付ける・外す
+  const handleToggleHoleOut = useCallback((date) => {
     setShotLogByDate((prev) => {
-      const date = Object.keys(prev).find((d) => prev[d].some((s) => s.id === id));
-      if (!date) return prev;
-      return { ...prev, [date]: prev[date].map((s) => (s.id === id ? { ...s, ...patch } : s)) };
+      const shots = prev[date] || [];
+      if (shots.length === 0) return prev;
+      const last = { ...shots[shots.length - 1] };
+      if (isHoledOut(shots, date)) {
+        last.holedOut = false;
+        if (last.shotResult === 'cup_in') last.shotResult = '';
+      } else {
+        last.holedOut = true;
+      }
+      return { ...prev, [date]: [...shots.slice(0, -1), last] };
     });
   }, []);
 
@@ -181,6 +219,6 @@ export function useShotLog(currentHoleNumber, onRoundsChanged) {
 
   return {
     shotLogByDate, shotLog, selectedDates, availableDates, shotCountByDate, isAllSelected, nextShotNumber,
-    handleToggleDate, handleToggleAllDates, handleAddShot, handleDeleteShot, handleEditShot, handleUpdateShot, handleClearShots,
+    handleToggleDate, handleToggleAllDates, handleAddShot, handleDeleteShot, handleEditShot, handleUpdateShot, handleToggleHoleOut, handleClearShots,
   };
 }

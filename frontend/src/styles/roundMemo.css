@@ -183,3 +183,21 @@
 @media (min-width: 769px) {
   .memo-stage { height: calc(100vh - 260px); }
 }
+
+.memo-dock-buttons { display: flex; gap: 0.6rem; }
+.memo-dock-buttons .memo-record-btn { flex: 1; min-width: 0; }
+.memo-record-btn.is-next { background: var(--primary-color); }
+.memo-hole-out-btn {
+  flex: none;
+  min-width: 112px;
+  padding: 0 0.75rem;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  border-radius: 32px;
+  background: transparent;
+  color: white;
+  font-size: 1rem;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.memo-penalty { display: flex; align-items: center; gap: 0.6rem; margin: 0.25rem 0 0.5rem; font-size: 0.9rem; }
+.memo-penalty select { flex: 1; min-width: 0; min-height: 40px; padding: 0 0.5rem; border: 1px solid var(--border-color); border-radius: 8px; background: white; font-size: 16px; }

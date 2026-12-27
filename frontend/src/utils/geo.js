@@ -41,6 +41,7 @@ export function calcBearing(lat1, lng1, lat2, lng2) {
  */
 export function shotDistanceYards(from, to) {
   if (!from?.pos || !to?.pos) return null;
+  if (from.penalty) return null; // 次の地点は打ち直しやドロップの場所なので、飛距離にならない
   return metersToYards(calcDistanceMeters(from.pos.lat, from.pos.lng, to.pos.lat, to.pos.lng));
 }
 

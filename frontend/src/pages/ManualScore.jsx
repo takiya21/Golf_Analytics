@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toLocalDateString } from '../utils/date';
+import { collectHoles } from '../utils/holeInput';
 import { parseCount } from '../utils/number';
 import { CLUBS, FW_OPTIONS, clubLabel } from '../constants/shot';
 import { COURSE } from '../data/course';
@@ -25,7 +26,12 @@ const ManualScore = () => {
 
   // データを localStorage に保存
   const handleSubmit = () => {
-    if (!playDate || !Object.values(roundData).some(h => h.score)) {
+    const { holes, missing } = collectHoles(roundData);
+    if (missing.length > 0) {
+      alert(`${missing.join('・')}番のスコアが未入力です。スコアを入れるか、そのホールの入力を消してください`);
+      return;
+    }
+    if (!playDate || Object.keys(holes).length === 0) {
       alert('プレー日と、1ホール以上のスコアを入力してください');
       return;
     }
@@ -35,14 +41,14 @@ const ManualScore = () => {
     if (sameDay && window.confirm(
       `${playDate} のラウンドは既にあります。\nOK: 入力したホールを既存のラウンドに上書きする\nキャンセル: 別のラウンドとして保存する`
     )) {
-      Object.assign(sameDay.holes, roundData);
+      Object.assign(sameDay.holes, holes);
     } else {
       rounds.push({
         id: Date.now(),
         course_id: COURSE.id,
         course_name: COURSE.name,
         play_date: playDate,
-        holes: roundData,
+        holes,
         created_at: new Date().toISOString()
       });
     }

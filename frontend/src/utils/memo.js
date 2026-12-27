@@ -37,3 +37,6 @@ export const MEMO_ITEMS = [
 export const recordedItems = (shot) => MEMO_ITEMS
   .filter(({ pattern, filled }) => filled?.(shot) || pattern.test(shot.memo || ''))
   .map(({ key }) => key);
+
+/** メモで OB に触れているか（罰打の選び忘れに気づくための表示にだけ使う） */
+export const saysOb = (memo) => /OB|ＯＢ|オービー/i.test(memo || '');

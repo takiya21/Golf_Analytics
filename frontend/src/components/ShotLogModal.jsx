@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { CLUBS, POSITIONS, SLOPES, SHOT_RESULTS } from '../constants/shot';
+import { CLUBS, PENALTIES, POSITIONS, SLOPES, SHOT_RESULTS, shotTypeOf } from '../constants/shot';
 
 /**
  * ショット入力モーダル
@@ -20,6 +20,7 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
   const [slopes, setSlopes] = useState([]);
   const [positionType, setPositionType] = useState('');
   const [shotResult, setShotResult] = useState('');
+  const [penalty, setPenalty] = useState('');
   const [memo, setMemo] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -37,6 +38,7 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
       setSlopes(editingShot.slopes || []);
       setPositionType(editingShot.positionType || '');
       setShotResult(editingShot.shotResult || '');
+      setPenalty(editingShot.penalty || '');
       setMemo(editingShot.memo || '');
     } else {
       // 新規モード
@@ -44,6 +46,7 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
       setSlopes([]);
       setPositionType(shotNumber === 1 ? 'tee' : '');
       setShotResult('');
+      setPenalty('');
       setMemo('');
     }
     setConfirmDelete(false);
@@ -79,9 +82,8 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
       shotResult,
       memo: memo.trim(),
       lie: POSITIONS[positionType]?.label || '',
-      shotType: positionType === 'ob_penalty' ? 'ob'
-              : club === 'PT' ? 'putt'
-              : 'normal',
+      penalty,
+      shotType: shotTypeOf({ penalty, club, positionType }),
     });
   };
 
@@ -145,7 +147,8 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
         <div className="shotlog-modal-section">
           <label className="shotlog-modal-label">地点状況</label>
           <div className="shotlog-position-grid">
-            {Object.entries(POSITIONS).map(([value, p]) => (
+            {/* 「OB/ペナ」は罰打の欄に置き換えた。以前の記録を開いたときだけ出す */}
+            {Object.entries(POSITIONS).filter(([value]) => value !== 'ob_penalty' || editingShot?.positionType === value).map(([value, p]) => (
               <button
                 key={value}
                 className={`shotlog-position-btn ${positionType === value ? 'active' : ''}`}
@@ -192,6 +195,24 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
                 onClick={() => setShotResult(shotResult === value ? '' : value)}
               >
                 <span className="shotlog-result-text">{r.label}{r.side && `(${r.side})`}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* 罰打（単一選択） */}
+        <div className="shotlog-modal-section">
+          <label className="shotlog-modal-label">OB・罰打 <span className="shotlog-label-hint">（このショットがOBなどになったとき）</span></label>
+          <div className="shotlog-penalty-grid">
+            {Object.entries(PENALTIES).map(([value, p]) => (
+              <button
+                key={value}
+                className={`shotlog-position-btn ${penalty === value ? 'active' : ''}`}
+                aria-pressed={penalty === value}
+                onClick={() => setPenalty(penalty === value ? '' : value)}
+              >
+                <span className="shotlog-position-text">{p.label}</span>
+                <span className="shotlog-position-text">+{p.strokes}打</span>
               </button>
             ))}
           </div>

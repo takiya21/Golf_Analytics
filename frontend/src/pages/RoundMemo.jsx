@@ -3,15 +3,16 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { GoogleMapsContext } from '../App';
 import CourseMap from '../components/CourseMap';
 import ShotLogModal from '../components/ShotLogModal';
+import { PENALTIES, countStrokes, isHoledOut, shotTypeOf } from '../constants/shot';
 import { COURSE, getHole } from '../data/course';
 import { HOLE_COORDINATES } from '../data/courseCoordinates';
 import { useCurrentPosition } from '../hooks/useCurrentPosition';
-import { useShotLog } from '../hooks/useShotLog';
+import { attachToShot, useShotLog } from '../hooks/useShotLog';
 import { useWakeLock } from '../hooks/useWakeLock';
 import { findLastRecordedHole } from '../storage/shotLogs';
 import { toLocalDateString } from '../utils/date';
 import { shotDistanceYards } from '../utils/geo';
-import { MEMO_ITEMS, appendMemo, recordedItems } from '../utils/memo';
+import { MEMO_ITEMS, appendMemo, recordedItems, saysOb } from '../utils/memo';
 import { isSpeechSupported, startSpeech } from '../utils/speech';
 import '../styles/gpsNavigation.css';
 import '../styles/shotLog.css';
@@ -59,11 +60,11 @@ const MemoChecklist = ({ shot }) => {
 };
 
 /** 1ホール分の記録。ホールを変えると作り直される */
-const HoleMemo = ({ hole, fix, gpsError, capture }) => {
+const HoleMemo = ({ hole, fix, gpsError, capture, onNextHole }) => {
   const holeNumber = hole.hole_number;
   const { isLoaded, loadError, hasValidKey } = useContext(GoogleMapsContext);
   const {
-    shotLog: shots, handleAddShot, handleUpdateShot, handleEditShot, handleDeleteShot,
+    shotLog: shots, handleAddShot, handleUpdateShot, handleEditShot, handleDeleteShot, handleToggleHoleOut,
   } = useShotLog(holeNumber, noop);
   const [listeningId, setListeningId] = useState(null);
   const [speechError, setSpeechError] = useState(null);
@@ -88,7 +89,7 @@ const HoleMemo = ({ hole, fix, gpsError, capture }) => {
     }
   };
 
-  const attachPosition = (id) => capture(({ pos, accuracy }) => handleUpdateShot(id, { pos, accuracy }));
+  const attachPosition = (id) => capture(({ pos, accuracy }) => attachToShot(holeNumber, id, { pos, accuracy }));
 
   // 聞き取りに失敗しても残るよう、先に時刻と位置をショットとして保存する
   const record = () => {
@@ -104,6 +105,10 @@ const HoleMemo = ({ hole, fix, gpsError, capture }) => {
   const remaining = yardsToGreen(holeNumber, fix?.pos);
   const listRef = useRef(null);
   const live = editing && shots[editing.index];
+  const strokes = countStrokes(shots);
+  const today = shots[0]?._date;
+  const holedOut = isHoledOut(shots, today);
+  const noClubCount = shots.filter((s) => !s.club).length;
   const listeningShot = listeningId && shots.find((s) => s.id === listeningId);
 
   return (
@@ -133,7 +138,7 @@ const HoleMemo = ({ hole, fix, gpsError, capture }) => {
           </p>
           {shots.length > 0 && (
             <button type="button" onClick={() => listRef.current?.scrollIntoView({ block: 'start' })}>
-              記録した{shots.length}打を見る
+              記録した{strokes}打を見る
             </button>
           )}
         </div>
@@ -173,6 +178,25 @@ const HoleMemo = ({ hole, fix, gpsError, capture }) => {
                 {shot.id && missing.length > 0 && (
                   <p className="memo-missing">まだ：{missing.map((item) => item.label).join('、')}</p>
                 )}
+                {shot.id && (
+                  <label className="memo-penalty">
+                    OB・罰打
+                    <select
+                      value={shot.penalty || ''}
+                      onChange={(e) => handleUpdateShot(shot.id, {
+                        penalty: e.target.value, shotType: shotTypeOf({ ...shot, penalty: e.target.value }),
+                      })}
+                    >
+                      <option value="">なし</option>
+                      {Object.entries(PENALTIES).map(([value, p]) => (
+                        <option key={value} value={value}>{p.label}（+{p.strokes}打）</option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {!shot.penalty && saysOb(shot.memo) && (
+                  <p className="memo-missing">OBになったときは、上の「OB・罰打」を選ぶと打数に入ります</p>
+                )}
                 <div className="memo-item-actions">
                   {shot.id && canSpeak && (
                     <button type="button" disabled={Boolean(listeningId)} onClick={() => listen(shot.id, shot.memo)}>続けて話す</button>
@@ -193,7 +217,7 @@ const HoleMemo = ({ hole, fix, gpsError, capture }) => {
             );
           })}
         </ol>
-        {shots.some((s) => !s.club) && (
+        {noClubCount > 0 && (
           <p className="memo-hint">クラブが未入力のショットがある間は、このホールはスコアに反映されません。「詳細」で後から入力できます。</p>
         )}
         {!canSpeak && (
@@ -210,14 +234,31 @@ const HoleMemo = ({ hole, fix, gpsError, capture }) => {
         {listeningShot && (
           <p className="memo-live" aria-live="polite">{listeningShot.memo || '話してください…（黙っても続きます）'}</p>
         )}
-        <button
-          type="button"
-          className={`memo-record-btn ${listeningId ? 'is-listening' : ''}`}
-          onClick={listeningId ? () => speechRef.current?.stop() : record}
-        >
-          {listeningId ? <StopIcon /> : canSpeak && <MicIcon />}
-          {listeningId ? '話し終わる' : `${shots.length + 1}打目を記録`}
-        </button>
+        {holedOut && !listeningId && (
+          <p className="memo-live">
+            {strokes}打でホールアウト{noClubCount > 0 && `（クラブ未入力が${noClubCount}打あり、まだスコアに入りません）`}
+          </p>
+        )}
+        <div className="memo-dock-buttons">
+          {listeningId ? (
+            <button type="button" className="memo-record-btn is-listening" onClick={() => speechRef.current?.stop()}>
+              <StopIcon />話し終わる
+            </button>
+          ) : holedOut ? (
+            <button type="button" className="memo-record-btn is-next" onClick={onNextHole}>
+              {holeNumber < COURSE.holes.length ? `${holeNumber + 1}番へ進む` : 'ホームで結果を見る'}
+            </button>
+          ) : (
+            <button type="button" className="memo-record-btn" onClick={record}>
+              {canSpeak && <MicIcon />}{strokes + 1}打目を記録
+            </button>
+          )}
+          {shots.length > 0 && !listeningId && (
+            <button type="button" className="memo-hole-out-btn" onClick={() => handleToggleHoleOut(today)}>
+              {holedOut ? '取り消す' : 'ホールアウト'}
+            </button>
+          )}
+        </div>
       </div>
 
       <ShotLogModal
@@ -259,7 +300,11 @@ const RoundMemo = () => {
         </select>
         <button type="button" aria-label="次のホール" disabled={number === COURSE.holes.length} onClick={() => goTo(number + 1)}>→</button>
       </div>
-      <HoleMemo key={number} hole={hole} fix={fix} gpsError={error} capture={capture} />
+      <HoleMemo
+        key={number}
+        hole={hole} fix={fix} gpsError={error} capture={capture}
+        onNextHole={() => (number < COURSE.holes.length ? goTo(number + 1) : navigate('/'))}
+      />
     </div>
   );
 };

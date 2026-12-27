@@ -14,7 +14,7 @@ beforeEach(installLocalStorage);
 
 describe('メモだけのショット', () => {
   it('クラブ未入力がある間はスコアを作らず、そろったら作る', () => {
-    expect(isScorable([])).toBe(false);
+    expect(isScorable([], D)).toBe(false);
     expect(applyShotLogToRounds([], 1, { [D]: [drive, memoOnly] }, [D])).toEqual([]);
     const done = applyShotLogToRounds([], 1, { [D]: [drive, { ...memoOnly, club: '7I' }] }, [D]);
     expect(done[0].holes[1].score).toBe(2);

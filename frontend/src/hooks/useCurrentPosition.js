@@ -32,8 +32,23 @@ export function useCurrentPosition() {
       setError('この端末では位置情報を使えません。');
       return undefined;
     }
-    const id = navigator.geolocation.watchPosition(accept, (e) => setError(errorText(e)), OPTIONS);
-    return () => navigator.geolocation.clearWatch(id);
+    // 測れなくなったら、古い位置からの残り距離を今の距離と間違えないように消す
+    const fail = (e) => {
+      setFix(null);
+      setError(errorText(e));
+    };
+    const id = navigator.geolocation.watchPosition(accept, fail, OPTIONS);
+    // 画面を閉じて歩いた後も、前の場所の距離が残らないように測り直す
+    const onVisible = () => {
+      if (document.hidden || !latestRef.current || Date.now() - latestRef.current.at < FRESH_MS) return;
+      setFix(null);
+      navigator.geolocation.getCurrentPosition(accept, fail, OPTIONS);
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      navigator.geolocation.clearWatch(id);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, [accept]);
 
   /** 新しい位置が手元にあればそれを、無ければ測り直して onFix に渡す */

@@ -58,7 +58,7 @@ const HoleDetail = () => {
 
   const {
     shotLogByDate, shotLog, selectedDates, availableDates, shotCountByDate, isAllSelected, nextShotNumber,
-    handleToggleDate, handleToggleAllDates, handleAddShot, handleDeleteShot, handleEditShot, handleClearShots,
+    handleToggleDate, handleToggleAllDates, handleAddShot, handleDeleteShot, handleEditShot, handleToggleHoleOut, handleClearShots,
   } = useShotLog(currentHoleNumber, refreshRounds);
 
   if (!hole) {
@@ -113,6 +113,7 @@ const HoleDetail = () => {
               onDeleteShot={handleDeleteShot}
               onEditShot={handleEditShot}
               onClearShots={handleClearShots}
+              onToggleHoleOut={handleToggleHoleOut}
               selectedDates={selectedDates}
               availableDates={availableDates}
               shotCountByDate={shotCountByDate}

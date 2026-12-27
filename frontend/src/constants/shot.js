@@ -54,5 +54,34 @@ export const CHART_COLORS = ['#1f6b3f', '#4a90a4', '#ff6b6b', '#f39c12', '#9b59b
 export const isPutt = (shot) => shot.shotType === 'putt' || shot.club === 'PT';
 export const isOb = (shot) => shot.shotType === 'ob' || shot.positionType === 'ob_penalty';
 
-/** クラブ未入力（音声メモだけ）のショットがなく、打数・パット数を数えられるか */
-export const isScorable = (shots) => shots.length > 0 && shots.every((s) => s.club);
+/** そのショットに付く罰打。strokes は、打った1打のほかに足す打数 */
+export const PENALTIES = {
+  ob_replay:  { label: 'OB・打ち直し', short: 'OB', strokes: 1, shotType: 'ob' },
+  ob_forward: { label: 'OB・前方から', short: 'OB', strokes: 2, shotType: 'ob' },
+  hazard:     { label: '池・その他', short: '罰打', strokes: 1, shotType: 'penalty' },
+};
+
+/** 罰打・クラブ・地点状況から、保存するショット種別を決める（ob_penalty は以前の記録にだけある） */
+export const shotTypeOf = ({ penalty, club, positionType }) => PENALTIES[penalty]?.shotType
+  || (positionType === 'ob_penalty' ? 'ob' : club === 'PT' ? 'putt' : 'normal');
+
+const strokesOf = (shot) => 1 + (PENALTIES[shot.penalty]?.strokes || 0);
+
+/** 罰打を含む打数 */
+export const countStrokes = (shots) => shots.reduce((sum, s) => sum + strokesOf(s), 0);
+
+/** 罰打を数えて「何打目か」を付け直す */
+export const numberShots = (shots) => shots.map((s, i) => ({ ...s, number: countStrokes(shots.slice(0, i)) + 1 }));
+
+/** ホールアウトの記録を始めた日。これより前の記録には印が無いので、全てホールアウト済みとみなす */
+const HOLE_OUT_SINCE = '2026-12-28';
+
+/** 最後のショットでホールアウトしているか（unknown は日付の無い旧形式の記録） */
+export const isHoledOut = (shots, date) => {
+  const last = shots[shots.length - 1];
+  if (!last) return false;
+  return Boolean(last.holedOut) || last.shotResult === 'cup_in' || date === 'unknown' || date < HOLE_OUT_SINCE;
+};
+
+/** スコアに数えられるか。ホールアウト済みで、クラブ未入力（音声メモだけ）のショットが無いこと */
+export const isScorable = (shots, date) => isHoledOut(shots, date) && shots.every((s) => s.club);

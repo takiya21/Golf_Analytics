@@ -8,7 +8,7 @@ function normalizeHole(hole) {
   const h = { ...hole };
   if (h.first_club in LEGACY_CLUBS) h.first_club = LEGACY_CLUBS[h.first_club];
   if (h.fairway_kept === '-') h.fairway_kept = '';
-  if (h._from_shotlog) {
+  if (h._from_shotlog === true) {
     // 旧版の自動記録は、ラフを一律「左」、ペナルティを OB と同数にしていた
     if (h.fairway_kept === '左') h.fairway_kept = '外れ';
     h.penalty_count = 0;

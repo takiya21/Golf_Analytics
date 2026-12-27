@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useCallback, useRef, useContext, useMemo } from 'react';
+import React, { useState, useCallback, useContext, useMemo } from 'react';
 import { HOLE_COORDINATES } from '../data/courseCoordinates';
 import { GoogleMapsContext } from '../App';
 import { formatDateLabel, toLocalDateString } from '../utils/date';
-import { calcDistanceMeters, metersToYards } from '../utils/geo';
+import { useCurrentPosition } from '../hooks/useCurrentPosition';
+import { shotDistanceYards } from '../utils/geo';
 import CourseMap from './CourseMap';
 import ShotLogModal from './ShotLogModal';
 import ShotLogPanel from './ShotLogPanel';
@@ -23,13 +24,7 @@ const DATE_COLORS = [
  * GPS ナビゲーションコンポーネント
  * Google Maps 航空写真 + リアルタイム GPS 現在地 + 距離表示 + ショットログ
  */
-const GpsNavigation = ({ holeNumber, par, yardage, onGreenTap, shots, nextShotNumber, onAddShot, onDeleteShot, onEditShot, onClearShots, selectedDates, availableDates, shotCountByDate, isAllSelected, onToggleDate, onToggleAllDates }) => {
-  const [currentPos, setCurrentPos] = useState(null);
-  const [gpsError, setGpsError] = useState(null);
-  const [distanceToGreen, setDistanceToGreen] = useState(null);
-  const [distanceToTee, setDistanceToTee] = useState(null);
-  const watchIdRef = useRef(null);
-
+const GpsNavigation = ({ holeNumber, par, yardage, onGreenTap, shots, nextShotNumber, onAddShot, onDeleteShot, onEditShot, onClearShots, onToggleHoleOut, selectedDates, availableDates, shotCountByDate, isAllSelected, onToggleDate, onToggleAllDates }) => {
   // ショットログモーダル状態
   const [shotModalOpen, setShotModalOpen] = useState(false);
   const [pendingPosition, setPendingPosition] = useState(null);
@@ -43,54 +38,10 @@ const GpsNavigation = ({ holeNumber, par, yardage, onGreenTap, shots, nextShotNu
 
   const holeCoords = HOLE_COORDINATES[holeNumber];
 
-  // GPS リアルタイム追跡
-  useEffect(() => {
-    if (!navigator.geolocation) {
-      setGpsError('GPS機能がサポートされていません');
-      return;
-    }
-
-    const options = {
-      enableHighAccuracy: true,
-      timeout: 10000,
-      maximumAge: 1000,
-    };
-
-    const onSuccess = (position) => {
-      const pos = {
-        lat: position.coords.latitude,
-        lng: position.coords.longitude,
-      };
-      setCurrentPos(pos);
-      setGpsError(null);
-
-      // グリーンまでの距離を計算
-      if (holeCoords) {
-        const distG = calcDistanceMeters(pos.lat, pos.lng, holeCoords.green.lat, holeCoords.green.lng);
-        setDistanceToGreen(metersToYards(distG));
-
-        const distT = calcDistanceMeters(pos.lat, pos.lng, holeCoords.tee.lat, holeCoords.tee.lng);
-        setDistanceToTee(metersToYards(distT));
-      }
-    };
-
-    const onError = (err) => {
-      console.warn('GPS Error:', err.message);
-      setGpsError(`GPS取得中: ${err.message}`);
-    };
-
-    // 初回取得
-    navigator.geolocation.getCurrentPosition(onSuccess, onError, options);
-
-    // リアルタイム追跡
-    watchIdRef.current = navigator.geolocation.watchPosition(onSuccess, onError, options);
-
-    return () => {
-      if (watchIdRef.current !== null) {
-        navigator.geolocation.clearWatch(watchIdRef.current);
-      }
-    };
-  }, [holeNumber, holeCoords]);
+  const { fix, error: gpsError } = useCurrentPosition();
+  const currentPos = fix?.pos ?? null;
+  const distanceToGreen = shotDistanceYards({ pos: currentPos }, { pos: holeCoords?.green });
+  const distanceToTee = shotDistanceYards({ pos: currentPos }, { pos: holeCoords?.tee });
 
   // ── ショットログ：現在地を記録 ──
   const handleRecordCurrentPos = useCallback(() => {
@@ -307,6 +258,7 @@ const GpsNavigation = ({ holeNumber, par, yardage, onGreenTap, shots, nextShotNu
         )}
       </div>
 
+      {gpsError && <p className="gps-error-msg">{gpsError}</p>}
       {holeCoords?.needsReview && (
         <p className="gps-error-msg">このホールは登録座標がヤード表示と合わないため、残り距離は目安です</p>
       )}
@@ -372,6 +324,7 @@ const GpsNavigation = ({ holeNumber, par, yardage, onGreenTap, shots, nextShotNu
         onDeleteShot={onDeleteShot}
         onEditShot={handleEditShotStart}
         onClearAll={onClearShots}
+        onToggleHoleOut={onToggleHoleOut}
         selectedDates={selectedDates}
         dateColorMap={dateColorMap}
       />
