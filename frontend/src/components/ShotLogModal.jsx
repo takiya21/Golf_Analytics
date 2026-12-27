@@ -1,49 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import { SHOT_CLUBS, POSITIONS, SLOPES, SHOT_RESULTS } from '../constants/shot';
 
 /**
  * ショット入力モーダル
  * 新規登録 / 編集の両モードに対応。
  * editingShot が渡されると編集モードになり、既存データをプリフィルする。
  */
-const CLUBS = [
-  '1W', '3W', '5W', '7W',
-  '3U', '4U', '5U',
-  '2I', '3I', '4I', '5I', '6I', '7I', '8I', '9I',
-  'PW', 'AW', 'SW', 'LW',
-  'PT'
-];
-
-// 傾斜（複数選択可）
-const SLOPES = [
-  { value: 'flat',     label: '平坦',       icon: '➖' },
-  { value: 'uphill',   label: '左足上がり', icon: '⬆️' },
-  { value: 'downhill', label: '左足下がり', icon: '⬇️' },
-  { value: 'toe_up',   label: 'つま先上がり', icon: '↗️' },
-  { value: 'toe_down', label: 'つま先下がり', icon: '↘️' },
-];
-
-// 地点状況（単一選択）
-const POSITIONS = [
-  { value: 'tee',         label: 'ティー',     icon: '🔴' },
-  { value: 'fairway',     label: 'フェアウェイ', icon: '🟢' },
-  { value: 'rough',       label: 'ラフ',       icon: '🌿' },
-  { value: 'bunker',      label: 'バンカー',   icon: '⛱️' },
-  { value: 'green',       label: 'グリーン',   icon: '🏁' },
-  { value: 'ob_penalty',  label: 'OB/ペナ',   icon: '🚫' },
-  { value: 'bare_ground', label: 'ベアグラウンド', icon: '🟤' },
-];
-
-// ショット結果（単一選択）
-const SHOT_RESULTS = [
-  { value: 'good',   label: 'ナイスショット', icon: '👍' },
-  { value: 'cup_in', label: 'カップイン',    icon: '🕳️' },
-  { value: 'fat',    label: 'ダフり',       icon: '💥' },
-  { value: 'thin',   label: 'トップ',       icon: '⚡' },
-  { value: 'slice',  label: 'スライス(右)',  icon: '➡️' },
-  { value: 'hook',   label: 'フック(左)',    icon: '⬅️' },
-  { value: 'shank',  label: 'シャンク',     icon: '💀' },
-];
-
 /**
  * @param {boolean}  isOpen
  * @param {Function} onClose
@@ -112,7 +74,7 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
       slopes,
       positionType,
       shotResult,
-      lie: POSITIONS.find((p) => p.value === positionType)?.label || '',
+      lie: POSITIONS[positionType]?.label || '',
       shotType: positionType === 'ob_penalty' ? 'ob'
               : club === 'PT' ? 'putt'
               : 'normal',
@@ -152,7 +114,7 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
         <div className="shotlog-modal-section">
           <label className="shotlog-modal-label">🏌️ 使用クラブ *</label>
           <div className="shotlog-club-grid">
-            {CLUBS.map((c) => (
+            {SHOT_CLUBS.map((c) => (
               <button
                 key={c}
                 className={`shotlog-club-btn ${club === c ? 'active' : ''}`}
@@ -168,11 +130,11 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
         <div className="shotlog-modal-section">
           <label className="shotlog-modal-label">📍 地点状況</label>
           <div className="shotlog-position-grid">
-            {POSITIONS.map((p) => (
+            {Object.entries(POSITIONS).map(([value, p]) => (
               <button
-                key={p.value}
-                className={`shotlog-position-btn ${positionType === p.value ? 'active' : ''}`}
-                onClick={() => setPositionType(p.value)}
+                key={value}
+                className={`shotlog-position-btn ${positionType === value ? 'active' : ''}`}
+                onClick={() => setPositionType(value)}
               >
                 <span className="shotlog-position-icon">{p.icon}</span>
                 <span className="shotlog-position-text">{p.label}</span>
@@ -185,17 +147,17 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
         <div className="shotlog-modal-section">
           <label className="shotlog-modal-label">⛰️ 傾斜 <span className="shotlog-label-hint">（複数選択可）</span></label>
           <div className="shotlog-slope-grid">
-            {SLOPES.map((s) => {
-              const checked = slopes.includes(s.value);
+            {Object.entries(SLOPES).map(([value, s]) => {
+              const checked = slopes.includes(value);
               return (
                 <label
-                  key={s.value}
+                  key={value}
                   className={`shotlog-slope-checkbox ${checked ? 'checked' : ''}`}
                 >
                   <input
                     type="checkbox"
                     checked={checked}
-                    onChange={() => toggleSlope(s.value)}
+                    onChange={() => toggleSlope(value)}
                   />
                   <span className="shotlog-slope-check-mark">{checked ? '✓' : ''}</span>
                   <span className="shotlog-slope-icon">{s.icon}</span>
@@ -210,14 +172,14 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
         <div className="shotlog-modal-section">
           <label className="shotlog-modal-label">🎯 ショット結果</label>
           <div className="shotlog-result-grid">
-            {SHOT_RESULTS.map((r) => (
+            {Object.entries(SHOT_RESULTS).map(([value, r]) => (
               <button
-                key={r.value}
-                className={`shotlog-result-btn ${shotResult === r.value ? 'active' : ''} shotlog-result-${r.value}`}
-                onClick={() => setShotResult(shotResult === r.value ? '' : r.value)}
+                key={value}
+                className={`shotlog-result-btn ${shotResult === value ? 'active' : ''} shotlog-result-${value}`}
+                onClick={() => setShotResult(shotResult === value ? '' : value)}
               >
                 <span className="shotlog-result-icon">{r.icon}</span>
-                <span className="shotlog-result-text">{r.label}</span>
+                <span className="shotlog-result-text">{r.label}{r.side && `(${r.side})`}</span>
               </button>
             ))}
           </div>

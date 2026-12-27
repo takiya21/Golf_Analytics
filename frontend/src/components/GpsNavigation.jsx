@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useCallback, useRef, useContext, useMemo } from 'react';
 import { GoogleMap, Marker, Circle, OverlayView, Polyline } from '@react-google-maps/api';
-import { HOLE_COORDINATES, calcDistanceMeters, metersToYards, calcBearing, shotDistanceYards } from '../data/courseCoordinates';
+import { HOLE_COORDINATES } from '../data/courseCoordinates';
 import { GoogleMapsContext } from '../App';
-import { toLocalDateString } from '../utils/date';
+import { formatDateLabel, toLocalDateString } from '../utils/date';
+import { calcDistanceMeters, metersToYards, calcBearing, shotDistanceYards } from '../utils/geo';
 import ShotLogModal from './ShotLogModal';
 import ShotLogPanel from './ShotLogPanel';
 
@@ -43,20 +44,6 @@ const TEE_ICON = {
   strokeWeight: 2,
 };
 
-/**
- * 日付文字列を読みやすいラベルに変換
- * @param {string} dateStr - "YYYY-MM-DD"
- * @returns {string} - "M/D (曜日)" 形式
- */
-const DAY_NAMES = ['日', '月', '火', '水', '木', '金', '土'];
-const formatDateLabel = (dateStr) => {
-  const d = new Date(dateStr + 'T00:00:00');
-  const m = d.getMonth() + 1;
-  const day = d.getDate();
-  const dow = DAY_NAMES[d.getDay()];
-  return `${m}/${day}(${dow})`;
-};
-
 // 日付ごとの色パレット（マップ上のポリライン・マーカーを色分け）
 const DATE_COLORS = [
   '#00bcd4', // シアン
@@ -85,7 +72,6 @@ const GpsNavigation = ({ holeNumber, par, yardage, onGreenTap, shots, onAddShot,
   // ショットログモーダル状態
   const [shotModalOpen, setShotModalOpen] = useState(false);
   const [pendingPosition, setPendingPosition] = useState(null);
-  const longPressTimerRef = useRef(null);
 
   // 編集中のショット状態
   const [editingShotIndex, setEditingShotIndex] = useState(null);

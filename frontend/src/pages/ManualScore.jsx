@@ -1,26 +1,15 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toLocalDateString } from '../utils/date';
+import { SCORE_CLUBS, FW_OPTIONS } from '../constants/shot';
+import { COURSE } from '../data/course';
+import { loadRounds, saveRounds } from '../storage/rounds';
 import '../styles/manualScore.css';
 
 const ManualScore = () => {
   const navigate = useNavigate();
   const [playDate, setPlayDate] = useState(toLocalDateString());
   const [roundData, setRoundData] = useState({});
-
-  // コース・ホールデータ
-  const course = { id: 'lake-hamamatsu', name: 'レイク浜松カントリークラブ' };
-  const parArray = [4, 4, 3, 4, 5, 4, 3, 4, 5, 4, 3, 5, 4, 4, 4, 3, 5, 4];
-  const holes = Array.from({ length: 18 }, (_, i) => ({
-    hole_number: i + 1,
-    par: parArray[i]
-  }));
-
-  // クラブオプション
-  const clubs = ['ドライバー', '3W', '5W', '4U', '5U', '6U', '2I', '3I', '4I', '5I', '6I', '7I', '8I', '9I', 'PW', 'AW', 'SW', 'パター'];
-
-  // FWキープオプション
-  const fwKeepOptions = ['〇', '左', '右', 'ショート'];
 
   // ホール毎のデータを更新
   const updateHoleData = (holeNumber, field, value) => {
@@ -38,19 +27,19 @@ const ManualScore = () => {
     // ラウンドオブジェクトの完成
     const round = {
       id: Date.now(),
-      course_id: course.id,
-      course_name: course.name,
+      course_id: COURSE.id,
+      course_name: COURSE.name,
       play_date: playDate,
       holes: roundData,
       created_at: new Date().toISOString()
     };
 
     // 既存データを取得
-    const existingRounds = JSON.parse(localStorage.getItem('golfys_rounds') || '[]');
+    const existingRounds = loadRounds();
     existingRounds.push(round);
     
     // localStorage に保存
-    localStorage.setItem('golfys_rounds', JSON.stringify(existingRounds));
+    saveRounds(existingRounds);
     
     alert(`${playDate} のラウンドデータが保存されました！`);
     navigate('/');
@@ -63,7 +52,7 @@ const ManualScore = () => {
       <div className="form-header">
         <div className="form-group">
           <label>コース</label>
-          <input type="text" value={course.name} disabled />
+          <input type="text" value={COURSE.name} disabled />
         </div>
 
         <div className="form-group">
@@ -92,7 +81,7 @@ const ManualScore = () => {
             </tr>
           </thead>
           <tbody>
-            {holes.map(hole => (
+            {COURSE.holes.map(hole => (
               <tr key={hole.hole_number}>
                 <td className="hole-col">{hole.hole_number}</td>
                 <td className="par-col">{hole.par}</td>
@@ -122,7 +111,7 @@ const ManualScore = () => {
                     onChange={(e) => updateHoleData(hole.hole_number, 'first_club', e.target.value)}
                   >
                     <option value="">-</option>
-                    {clubs.map(club => (
+                    {SCORE_CLUBS.map(club => (
                       <option key={club} value={club}>{club}</option>
                     ))}
                   </select>
@@ -133,7 +122,7 @@ const ManualScore = () => {
                     onChange={(e) => updateHoleData(hole.hole_number, 'fairway_kept', e.target.value)}
                   >
                     <option value="">-</option>
-                    {fwKeepOptions.map(option => (
+                    {FW_OPTIONS.map(option => (
                       <option key={option} value={option}>{option}</option>
                     ))}
                   </select>

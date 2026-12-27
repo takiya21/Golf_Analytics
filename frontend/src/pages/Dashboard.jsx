@@ -1,12 +1,13 @@
 import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
+import { loadRounds } from '../storage/rounds';
 import '../styles/dashboard.css';
 
 const Dashboard = () => {
   // localStorage からラウンドデータを取得
   const rounds = useMemo(() => {
-    const stored = JSON.parse(localStorage.getItem('golfys_rounds') || '[]');
+    const stored = loadRounds();
     return stored.sort((a, b) => new Date(a.play_date) - new Date(b.play_date));
   }, []);
 

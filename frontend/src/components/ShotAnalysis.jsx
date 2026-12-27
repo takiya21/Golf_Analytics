@@ -1,58 +1,19 @@
 import React, { useMemo } from 'react';
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
-import { shotDistanceYards } from '../data/courseCoordinates';
+import { CHART_COLORS, SHOT_RESULTS, isPutt, isOb } from '../constants/shot';
+import { analyzeClubs, analyzePositions, analyzeSlopes, analyzeResults, withDistances } from '../utils/shotStats';
 
 /**
  * ショット分析コンポーネント
  * ショットログデータからクラブ別、地点状況別、傾斜別、ショット結果の分析を表示
  */
 
-const CHART_COLORS = ['#667eea', '#4ecdc4', '#ff6b6b', '#f39c12', '#9b59b6', '#e67e22', '#00C851', '#03a9f4'];
-
-// ラベル定義
-const POSITION_LABELS = {
-  tee: { label: 'ティー', icon: '🔴' },
-  fairway: { label: 'フェアウェイ', icon: '🟢' },
-  rough: { label: 'ラフ', icon: '🌿' },
-  bunker: { label: 'バンカー', icon: '⛱️' },
-  green: { label: 'グリーン', icon: '🏁' },
-  ob_penalty: { label: 'OB/ペナ', icon: '🚫' },
-  bare_ground: { label: 'ベアグラウンド', icon: '🟤' },
-};
-
-const SLOPE_LABELS = {
-  flat: { label: '平坦', icon: '➖' },
-  uphill: { label: '左足上がり', icon: '⬆️' },
-  downhill: { label: '左足下がり', icon: '⬇️' },
-  toe_up: { label: 'つま先上がり', icon: '↗️' },
-  toe_down: { label: 'つま先下がり', icon: '↘️' },
-};
-
-const RESULT_LABELS = {
-  good: { label: 'ナイスショット', icon: '👍', color: '#4ecdc4' },
-  cup_in: { label: 'カップイン', icon: '🕳️', color: '#ffd700' },
-  fat: { label: 'ダフり', icon: '💥', color: '#e74c3c' },
-  thin: { label: 'トップ', icon: '⚡', color: '#f39c12' },
-  slice: { label: 'スライス', icon: '➡️', color: '#e67e22' },
-  hook: { label: 'フック', icon: '⬅️', color: '#9b59b6' },
-  shank: { label: 'シャンク', icon: '💀', color: '#c0392b' },
-};
-
-const ShotAnalysis = ({ shotLogByDate, holePar, holeNumber }) => {
+const ShotAnalysis = ({ shotLogByDate }) => {
   // 全日付の全ショットデータをフラット化（飛距離付き）
-  const allShots = useMemo(() => {
-    const result = [];
-    Object.entries(shotLogByDate).forEach(([date, shots]) => {
-      shots.forEach((shot, idx) => {
-        let distance = null;
-        if (idx < shots.length - 1) {
-          distance = shotDistanceYards(shot, shots[idx + 1]);
-        }
-        result.push({ ...shot, _date: date, distance });
-      });
-    });
-    return result;
-  }, [shotLogByDate]);
+  const allShots = useMemo(
+    () => Object.values(shotLogByDate).flatMap(withDistances),
+    [shotLogByDate]
+  );
 
   // 日付ごとのショット数（＝スコア）
   const scoreByDate = useMemo(() => {
@@ -60,130 +21,16 @@ const ShotAnalysis = ({ shotLogByDate, holePar, holeNumber }) => {
       .map(([date, shots]) => ({
         date,
         shotCount: shots.length,
-        puttCount: shots.filter(s => s.shotType === 'putt' || s.club === 'PT').length,
-        obCount: shots.filter(s => s.shotType === 'ob' || s.positionType === 'ob_penalty').length,
+        puttCount: shots.filter(isPutt).length,
+        obCount: shots.filter(isOb).length,
       }))
       .sort((a, b) => a.date.localeCompare(b.date));
   }, [shotLogByDate]);
 
-  // ── クラブ別分析 ──
-  const clubAnalysis = useMemo(() => {
-    const clubMap = {};
-    allShots.forEach((shot) => {
-      if (!shot.club) return;
-      if (!clubMap[shot.club]) {
-        clubMap[shot.club] = {
-          count: 0, distances: [], results: {},
-        };
-      }
-      clubMap[shot.club].count++;
-      if (shot.distance !== null && shot.shotType !== 'ob' && shot.shotType !== 'penalty') {
-        clubMap[shot.club].distances.push(shot.distance);
-      }
-      if (shot.shotResult) {
-        clubMap[shot.club].results[shot.shotResult] = (clubMap[shot.club].results[shot.shotResult] || 0) + 1;
-      }
-    });
-
-    return Object.entries(clubMap)
-      .map(([club, data]) => {
-        const avg = data.distances.length > 0
-          ? Math.round(data.distances.reduce((a, b) => a + b, 0) / data.distances.length)
-          : 0;
-        const max = data.distances.length > 0 ? Math.max(...data.distances) : 0;
-        const min = data.distances.length > 0 ? Math.min(...data.distances) : 0;
-        const stdDev = data.distances.length >= 2
-          ? Math.round(Math.sqrt(data.distances.reduce((sum, d) => sum + (d - avg) ** 2, 0) / data.distances.length))
-          : 0;
-        const goodRate = data.count > 0
-          ? Math.round(((data.results.good || 0) + (data.results.cup_in || 0)) / data.count * 100)
-          : 0;
-        const missRate = data.count > 0
-          ? Math.round(((data.results.fat || 0) + (data.results.thin || 0) + (data.results.shank || 0)) / data.count * 100)
-          : 0;
-        return { club, count: data.count, avg, max, min, stdDev, goodRate, missRate, results: data.results };
-      })
-      .sort((a, b) => b.avg - a.avg);
-  }, [allShots]);
-
-  // ── 地点状況別分析 ──
-  const positionAnalysis = useMemo(() => {
-    const posMap = {};
-    allShots.forEach((shot) => {
-      const pos = shot.positionType || 'unknown';
-      if (!posMap[pos]) {
-        posMap[pos] = { count: 0, results: {} };
-      }
-      posMap[pos].count++;
-      if (shot.shotResult) {
-        posMap[pos].results[shot.shotResult] = (posMap[pos].results[shot.shotResult] || 0) + 1;
-      }
-    });
-    return Object.entries(posMap)
-      .filter(([key]) => key !== 'unknown')
-      .map(([pos, data]) => {
-        const info = POSITION_LABELS[pos] || { label: pos, icon: '📍' };
-        const goodCount = (data.results.good || 0) + (data.results.cup_in || 0);
-        const goodRate = data.count > 0 ? Math.round(goodCount / data.count * 100) : 0;
-        return { position: pos, ...info, count: data.count, goodRate, results: data.results };
-      })
-      .sort((a, b) => b.count - a.count);
-  }, [allShots]);
-
-  // ── 傾斜別分析 ──
-  const slopeAnalysis = useMemo(() => {
-    const slopeMap = {};
-    allShots.forEach((shot) => {
-      if (!shot.slopes || shot.slopes.length === 0) return;
-      shot.slopes.forEach((slope) => {
-        if (!slopeMap[slope]) {
-          slopeMap[slope] = { count: 0, results: {} };
-        }
-        slopeMap[slope].count++;
-        if (shot.shotResult) {
-          slopeMap[slope].results[shot.shotResult] = (slopeMap[slope].results[shot.shotResult] || 0) + 1;
-        }
-      });
-    });
-    return Object.entries(slopeMap)
-      .map(([slope, data]) => {
-        const info = SLOPE_LABELS[slope] || { label: slope, icon: '' };
-        const goodCount = (data.results.good || 0) + (data.results.cup_in || 0);
-        const goodRate = data.count > 0 ? Math.round(goodCount / data.count * 100) : 0;
-        const missCount = (data.results.fat || 0) + (data.results.thin || 0) + (data.results.shank || 0);
-        const missRate = data.count > 0 ? Math.round(missCount / data.count * 100) : 0;
-        const resultBreakdown = Object.entries(data.results)
-          .map(([r, cnt]) => {
-            const ri = RESULT_LABELS[r] || { label: r, icon: '❓', color: '#999' };
-            return { result: r, label: ri.label, icon: ri.icon, color: ri.color, count: cnt, rate: data.count > 0 ? Math.round(cnt / data.count * 100) : 0 };
-          })
-          .sort((a, b) => b.count - a.count);
-        return { slope, ...info, count: data.count, goodRate, missRate, results: data.results, resultBreakdown };
-      })
-      .sort((a, b) => b.count - a.count);
-  }, [allShots]);
-
-  // ── ショット結果分析 ──
-  const resultAnalysis = useMemo(() => {
-    const resultMap = {};
-    allShots.forEach((shot) => {
-      if (!shot.shotResult) return;
-      resultMap[shot.shotResult] = (resultMap[shot.shotResult] || 0) + 1;
-    });
-    const total = Object.values(resultMap).reduce((a, b) => a + b, 0);
-    return Object.entries(resultMap)
-      .map(([result, count]) => {
-        const info = RESULT_LABELS[result] || { label: result, icon: '❓', color: '#999' };
-        return {
-          result,
-          name: `${info.icon} ${info.label}`,
-          count,
-          percentage: total > 0 ? Math.round(count / total * 100) : 0,
-          color: info.color,
-        };
-      })
-      .sort((a, b) => b.count - a.count);
-  }, [allShots]);
+  const clubAnalysis = useMemo(() => analyzeClubs(allShots), [allShots]);
+  const positionAnalysis = useMemo(() => analyzePositions(allShots), [allShots]);
+  const slopeAnalysis = useMemo(() => analyzeSlopes(allShots), [allShots]);
+  const resultAnalysis = useMemo(() => analyzeResults(allShots), [allShots]);
 
   // ── スコアサマリー ──
   const scoreSummary = useMemo(() => {
@@ -349,7 +196,7 @@ const ShotAnalysis = ({ shotLogByDate, holePar, holeNumber }) => {
                       {Object.entries(item.results)
                         .filter(([k]) => k !== 'good' && k !== 'cup_in')
                         .map(([k, v]) => {
-                          const info = RESULT_LABELS[k];
+                          const info = SHOT_RESULTS[k];
                           return info ? `${info.icon}${v}` : '';
                         })
                         .join(' ')}
@@ -462,9 +309,9 @@ const ShotAnalysis = ({ shotLogByDate, holePar, holeNumber }) => {
                 {(() => {
                   const keySet = new Set();
                   slopeAnalysis.forEach(s => s.resultBreakdown.forEach(rb => keySet.add(rb.label)));
-                  const order = Object.values(RESULT_LABELS).map(r => r.label);
+                  const order = Object.values(SHOT_RESULTS).map(r => r.label);
                   return order.filter(l => keySet.has(l)).map(key => {
-                    const entry = Object.values(RESULT_LABELS).find(r => r.label === key);
+                    const entry = Object.values(SHOT_RESULTS).find(r => r.label === key);
                     return <Bar key={key} dataKey={key} stackId="a" fill={entry ? entry.color : '#999'} />;
                   });
                 })()}

@@ -5,6 +5,8 @@ import {
   PolarGrid, PolarAngleAxis, PolarRadiusAxis,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer
 } from 'recharts';
+import { getPar } from '../data/course';
+import { loadRounds } from '../storage/rounds';
 import '../styles/scoreAnalysis.css';
 
 const COLORS_PIE = ['#4ecdc4', '#ff6b6b', '#f8b500', '#667eea', '#e67e22', '#e74c3c'];
@@ -12,12 +14,9 @@ const COLORS_PIE = ['#4ecdc4', '#ff6b6b', '#f8b500', '#667eea', '#e67e22', '#e74
 const ScoreAnalysis = () => {
   const navigate = useNavigate();
 
-  const parArray = [4, 4, 3, 4, 5, 4, 3, 4, 5, 4, 3, 5, 4, 4, 4, 3, 5, 4];
-  const yardageArray = [420, 306, 182, 443, 472, 350, 173, 391, 492, 400, 151, 500, 442, 320, 366, 191, 508, 383];
-
   // localStorage から全ラウンドを取得
   const rounds = useMemo(() => {
-    const stored = JSON.parse(localStorage.getItem('golfys_rounds') || '[]');
+    const stored = loadRounds();
     return stored.sort((a, b) => new Date(a.play_date) - new Date(b.play_date));
   }, []);
 
@@ -34,7 +33,7 @@ const ScoreAnalysis = () => {
       for (let h = 1; h <= 18; h++) {
         const hole = round.holes[h];
         if (!hole || !hole.score) continue;
-        const par = parArray[h - 1];
+        const par = getPar(h);
         totalScore += hole.score;
         totalPutts += hole.putts || 0;
         holeCount++;
@@ -146,7 +145,7 @@ const ScoreAnalysis = () => {
     if (rounds.length === 0) return [];
     return Array.from({ length: 18 }, (_, i) => {
       const holeNum = i + 1;
-      const par = parArray[i];
+      const par = getPar(holeNum);
       let total = 0, parOnCount = 0, bogeyOnCount = 0;
 
       rounds.forEach(round => {
@@ -180,7 +179,7 @@ const ScoreAnalysis = () => {
         .map(r => r.holes[holeNum]?.score)
         .filter(s => s != null && s > 0);
       const avg = scores.length > 0 ? (scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
-      const par = parArray[i];
+      const par = getPar(holeNum);
       return {
         hole: `H${holeNum}`,
         holeNum,
@@ -200,7 +199,7 @@ const ScoreAnalysis = () => {
       for (let h = 1; h <= 18; h++) {
         const hole = round.holes[h];
         if (!hole || !hole.score) continue;
-        const par = parArray[h - 1];
+        const par = getPar(h);
         if (groups[par]) groups[par].push(hole.score - par);
       }
     });

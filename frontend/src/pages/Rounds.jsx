@@ -1,9 +1,8 @@
 import React, { useMemo, useState, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { SCORE_CLUBS, FW_OPTIONS } from '../constants/shot';
+import { loadRounds, saveRounds } from '../storage/rounds';
 import '../styles/rounds.css';
-
-const FW_OPTIONS = ['〇', '左', '右', 'ショート'];
-const CLUBS = ['ドライバー', '3W', '5W', '4U', '5U', '6U', '2I', '3I', '4I', '5I', '6I', '7I', '8I', '9I', 'PW', 'AW', 'SW', 'パター'];
 
 const Rounds = () => {
   const navigate = useNavigate();
@@ -16,7 +15,7 @@ const Rounds = () => {
 
   // localStorage からラウンドデータを取得
   const rounds = useMemo(() => {
-    const stored = JSON.parse(localStorage.getItem('golfys_rounds') || '[]');
+    const stored = loadRounds();
     return stored.sort((a, b) => new Date(b.play_date) - new Date(a.play_date));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [refreshKey]);
@@ -60,9 +59,9 @@ const Rounds = () => {
   const handleDelete = useCallback((id, e) => {
     if (e) e.stopPropagation();
     if (!window.confirm('このラウンドデータを削除しますか？')) return;
-    const stored = JSON.parse(localStorage.getItem('golfys_rounds') || '[]');
+    const stored = loadRounds();
     const updated = stored.filter(r => String(r.id) !== String(id));
-    localStorage.setItem('golfys_rounds', JSON.stringify(updated));
+    saveRounds(updated);
     if (roundId) {
       navigate('/rounds');
     }
@@ -115,7 +114,7 @@ const Rounds = () => {
   // 編集保存
   const saveEditing = useCallback(() => {
     if (!selectedRound || !editData) return;
-    const stored = JSON.parse(localStorage.getItem('golfys_rounds') || '[]');
+    const stored = loadRounds();
     const idx = stored.findIndex(r => String(r.id) === String(selectedRound.id));
     if (idx === -1) return;
 
@@ -127,7 +126,7 @@ const Rounds = () => {
       updated_at: new Date().toISOString()
     };
 
-    localStorage.setItem('golfys_rounds', JSON.stringify(stored));
+    saveRounds(stored);
     setIsEditing(false);
     setEditData(null);
     setRefreshKey(k => k + 1);
@@ -257,7 +256,7 @@ const Rounds = () => {
                               onChange={(e) => updateEditHole(num, 'first_club', e.target.value)}
                             >
                               <option value="">-</option>
-                              {CLUBS.map(c => <option key={c} value={c}>{c}</option>)}
+                              {SCORE_CLUBS.map(c => <option key={c} value={c}>{c}</option>)}
                             </select>
                           </td>
                           <td>

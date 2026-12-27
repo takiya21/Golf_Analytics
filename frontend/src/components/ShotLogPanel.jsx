@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { shotDistanceYards } from '../data/courseCoordinates';
+import { POSITIONS, SLOPES, SHOT_RESULTS } from '../constants/shot';
+import { shotDistanceYards } from '../utils/geo';
 
 /**
  * ショットログパネル
@@ -62,37 +63,6 @@ const ShotLogPanel = ({ shots, onDeleteShot, onClearAll, onEditShot, selectedDat
     putt: { icon: '🏌️', label: 'パット', color: '#667eea' },
   };
 
-  // 地点状況のアイコン
-  const positionInfo = {
-    tee:         { icon: '🔴', label: 'ティー' },
-    fairway:     { icon: '🟢', label: 'FW' },
-    rough:       { icon: '🌿', label: 'ラフ' },
-    bunker:      { icon: '⛱️', label: 'バンカー' },
-    green:       { icon: '🏁', label: 'グリーン' },
-    ob_penalty:  { icon: '🚫', label: 'OB/ペナ' },
-    bare_ground: { icon: '🟤', label: 'ベア' },
-  };
-
-  // 傾斜のアイコン
-  const slopeInfo = {
-    flat:     { icon: '➖', label: '平坦' },
-    uphill:   { icon: '⬆️', label: '左足上' },
-    downhill: { icon: '⬇️', label: '左足下' },
-    toe_up:   { icon: '↗️', label: 'つま先上' },
-    toe_down: { icon: '↘️', label: 'つま先下' },
-  };
-
-  // ショット結果のアイコン
-  const resultInfo = {
-    good:   { icon: '👍', label: 'ナイス', color: '#4ecdc4' },
-    cup_in: { icon: '🕳️', label: 'カップイン', color: '#ffd700' },
-    fat:    { icon: '💥', label: 'ダフり', color: '#e74c3c' },
-    thin:   { icon: '⚡', label: 'トップ', color: '#f39c12' },
-    slice:  { icon: '➡️', label: 'スライス', color: '#e67e22' },
-    hook:   { icon: '⬅️', label: 'フック', color: '#9b59b6' },
-    shank:  { icon: '💀', label: 'シャンク', color: '#e74c3c' },
-  };
-
   // ライのアイコン（後方互換用）
   const lieIcon = {
     'ティー': '🔴',
@@ -144,17 +114,17 @@ const ShotLogPanel = ({ shots, onDeleteShot, onClearAll, onEditShot, selectedDat
           const typeInfo = shotTypeInfo[shot.shotType] || shotTypeInfo.normal;
           // 地点状況: 新フィールド優先、後方互換でlieを使用
           const posInfo = shot.positionType
-            ? positionInfo[shot.positionType]
+            ? POSITIONS[shot.positionType]
             : null;
           const posLabel = posInfo
-            ? `${posInfo.icon} ${posInfo.label}`
+            ? `${posInfo.icon} ${posInfo.short}`
             : (shot.lie ? `${lieIcon[shot.lie] || '📍'} ${shot.lie}` : '');
           // 傾斜
           const slopeLabels = (shot.slopes && shot.slopes.length > 0)
-            ? shot.slopes.map((sv) => slopeInfo[sv] || { icon: '', label: sv })
+            ? shot.slopes.map((sv) => SLOPES[sv] || { icon: '', short: sv })
             : [];
           // ショット結果
-          const resInfo = shot.shotResult ? resultInfo[shot.shotResult] : null;
+          const resInfo = shot.shotResult ? SHOT_RESULTS[shot.shotResult] : null;
 
           return (
             <React.Fragment key={idx}>
@@ -198,7 +168,7 @@ const ShotLogPanel = ({ shots, onDeleteShot, onClearAll, onEditShot, selectedDat
                     {slopeLabels.length > 0 && (
                       <span className="shotlog-slope-badges">
                         {slopeLabels.map((sl, i) => (
-                          <span key={i} className="shotlog-slope-tag">{sl.icon}{sl.label}</span>
+                          <span key={i} className="shotlog-slope-tag">{sl.icon}{sl.short}</span>
                         ))}
                       </span>
                     )}
@@ -207,7 +177,7 @@ const ShotLogPanel = ({ shots, onDeleteShot, onClearAll, onEditShot, selectedDat
                         className="shotlog-result-tag"
                         style={{ backgroundColor: resInfo.color }}
                       >
-                        {resInfo.icon} {resInfo.label}
+                        {resInfo.icon} {resInfo.short}
                       </span>
                     )}
                   </div>
