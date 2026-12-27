@@ -53,7 +53,7 @@ export function analyzePositions(shots) {
   return groupByKeys(shots, (s) => (s.positionType ? [s.positionType] : []))
     .map(([position, { count, results }]) => ({
       position,
-      ...(POSITIONS[position] || { label: position, icon: '📍' }),
+      ...(POSITIONS[position] || { label: position }),
       count,
       goodRate: rate(goodCount(results), count),
       results,
@@ -66,14 +66,14 @@ export function analyzeSlopes(shots) {
   return groupByKeys(shots, (s) => s.slopes || [])
     .map(([slope, { count, results }]) => ({
       slope,
-      ...(SLOPES[slope] || { label: slope, icon: '' }),
+      ...(SLOPES[slope] || { label: slope }),
       count,
       goodRate: rate(goodCount(results), count),
       missRate: rate(missCount(results), count),
       resultBreakdown: Object.entries(results)
         .map(([result, n]) => {
-          const { label, icon, color } = SHOT_RESULTS[result] || { label: result, icon: '❓', color: '#999' };
-          return { result, label, icon, color, count: n, rate: rate(n, count) };
+          const { label, color } = SHOT_RESULTS[result] || { label: result, color: '#999' };
+          return { result, label, color, count: n, rate: rate(n, count) };
         })
         .sort(byCountDesc),
     }))
@@ -86,8 +86,8 @@ export function analyzeResults(shots) {
   const total = groups.reduce((sum, [, g]) => sum + g.count, 0);
   return groups
     .map(([result, { count }]) => {
-      const { label, icon, color } = SHOT_RESULTS[result] || { label: result, icon: '❓', color: '#999' };
-      return { result, name: `${icon} ${label}`, count, percentage: rate(count, total), color };
+      const { label, color } = SHOT_RESULTS[result] || { label: result, color: '#999' };
+      return { result, name: label, count, percentage: rate(count, total), color };
     })
     .sort(byCountDesc);
 }

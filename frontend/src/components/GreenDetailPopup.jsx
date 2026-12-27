@@ -89,7 +89,7 @@ const GreenDetailPopup = ({ holeNumber, par, yardage, isOpen, onClose }) => {
         {/* ヘッダー */}
         <div className="green-popup-header">
           <div className="green-popup-title">
-            <h2>🟢 Hole {holeNumber} グリーン攻略図</h2>
+            <h2>Hole {holeNumber} グリーン攻略図</h2>
             <div className="green-popup-specs">
               <span>Par {par}</span>
               <span>{yardage} yard</span>
@@ -214,11 +214,11 @@ const GreenDetailPopup = ({ holeNumber, par, yardage, isOpen, onClose }) => {
           <div className="green-info-panel">
             <div className="green-info-grid">
               <div className="green-info-item">
-                <span className="green-info-label">⛰️ 傾斜</span>
+                <span className="green-info-label">傾斜</span>
                 <span className="green-info-value">{greenInfo.slope}</span>
               </div>
               <div className="green-info-item">
-                <span className="green-info-label">⚡ 難易度</span>
+                <span className="green-info-label">難易度</span>
                 <span
                   className="green-info-value"
                   style={{ color: difficultyColor[greenInfo.difficulty] }}
@@ -227,7 +227,7 @@ const GreenDetailPopup = ({ holeNumber, par, yardage, isOpen, onClose }) => {
                 </span>
               </div>
               <div className="green-info-item green-info-pins">
-                <span className="green-info-label">🚩 ピン位置</span>
+                <span className="green-info-label">ピン位置</span>
                 <div className="green-pin-positions">
                   {greenInfo.pinPositions.map((pos, idx) => (
                     <span key={idx} className="green-pin-tag">
@@ -241,7 +241,7 @@ const GreenDetailPopup = ({ holeNumber, par, yardage, isOpen, onClose }) => {
 
           {/* 攻略メモ */}
           <div className="green-strategy-section">
-            <h3>📝 攻略メモ</h3>
+            <h3>攻略メモ</h3>
             <GreenStrategyNotes holeNumber={holeNumber} />
           </div>
         </div>

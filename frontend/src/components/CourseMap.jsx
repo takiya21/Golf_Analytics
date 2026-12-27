@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo, useRef } from 'react';
 import { GoogleMap, Marker, Circle, OverlayView, Polyline } from '@react-google-maps/api';
 import { HOLE_COORDINATES } from '../data/courseCoordinates';
-import { calcBearing, shotDistanceYards } from '../utils/geo';
+import { calcBearing, calcDistanceMeters, offsetPosition, shotDistanceYards, zoomToFit } from '../utils/geo';
 
 const MAP_CONTAINER_STYLE = {
   width: '100%',
@@ -16,10 +16,16 @@ const MAP_OPTIONS = {
   streetViewControl: false,
   fullscreenControl: true,
   gestureHandling: 'greedy',
-  rotateControl: true,
-  tilt: 45,
+  // 航空写真を好きな向きに回せるのは VECTOR 表示だけ（RASTER では heading が効かない）
+  renderingType: 'VECTOR',
+  isFractionalZoomEnabled: true, // 整数に丸めると長いホールの端が切れる
+  tiltInteractionEnabled: false,
+  tilt: 0,
   minZoom: 5,
 };
+
+// 上に別の表示を重ねる画面用。拡大・縮小は指で行う
+const MAP_OPTIONS_BARE = { ...MAP_OPTIONS, zoomControl: false, fullscreenControl: false };
 
 // マーカーアイコン定義
 const CURRENT_POS_ICON = {
@@ -42,11 +48,42 @@ const TEE_ICON = {
 
 const NO_COLORS = {};
 
+// 地図の端から、ティー・グリーンまでの余白（px）。left と right は、重ねた表示を避けて左右にずらす量
+const DEFAULT_PADDING = { top: 50, bottom: 50, left: 0, right: 0 };
+
+/** ティーを下、グリーンを上にして、ホール全体が縦に収まるように表示する */
+const showWholeHole = (map, { tee, green }, padding) => {
+  if (map.getRenderingType?.() === 'RASTER') {
+    // 地図を回せない端末では、北が上のまま全体を収める
+    const bounds = new window.google.maps.LatLngBounds();
+    bounds.extend(tee);
+    bounds.extend(green);
+    map.fitBounds(bounds, 40);
+    return;
+  }
+  const heading = calcBearing(tee.lat, tee.lng, green.lat, green.lng);
+  const meters = calcDistanceMeters(tee.lat, tee.lng, green.lat, green.lng);
+  const pixels = Math.max(map.getDiv().clientHeight - padding.top - padding.bottom, 100);
+  const metersPerPixel = meters / pixels;
+  const middle = { lat: (tee.lat + green.lat) / 2, lng: (tee.lng + green.lng) / 2 };
+  map.moveCamera({
+    center: offsetPosition(
+      middle,
+      heading,
+      ((padding.top - padding.bottom) / 2) * metersPerPixel,
+      ((padding.right - padding.left) / 2) * metersPerPixel
+    ),
+    heading,
+    tilt: 0,
+    zoom: zoomToFit(meters, middle.lat, pixels),
+  });
+};
+
 /**
  * ホールの航空写真に、ショットの印・線・飛距離と現在地を重ねて表示する。
  * Google Maps の読み込みが終わってから使うこと。children は地図の上に重ねる。
  */
-const CourseMap = ({ holeNumber, yardage, shots, currentPos, dateColorMap = NO_COLORS, onClick, children }) => {
+const CourseMap = ({ holeNumber, yardage, shots, currentPos, dateColorMap = NO_COLORS, onClick, padding = DEFAULT_PADDING, showControls = true, children }) => {
   const mapRef = useRef(null);
   const mapInitializedRef = useRef(false);
   const holeCoords = HOLE_COORDINATES[holeNumber];
@@ -62,41 +99,20 @@ const CourseMap = ({ holeNumber, yardage, shots, currentPos, dateColorMap = NO_C
   const onMapLoad = useCallback((map) => {
     mapRef.current = map;
     mapInitializedRef.current = true;
-    if (holeCoords) {
-      // ティー → グリーン方位を計算してグリーンが画面上部に来るよう heading を適用
-      const bearing = calcBearing(
-        holeCoords.tee.lat, holeCoords.tee.lng,
-        holeCoords.green.lat, holeCoords.green.lng
-      );
-      map.setHeading(bearing);
-      // ティー〜グリーンがちょうど映るように fitBounds
-      const bounds = new window.google.maps.LatLngBounds();
-      bounds.extend(holeCoords.tee);
-      bounds.extend(holeCoords.green);
-      map.fitBounds(bounds, { top: 60, bottom: 60, left: 40, right: 40 });
-    }
-  }, [holeCoords]);
+    if (!holeCoords) return;
+    showWholeHole(map, holeCoords, padding);
+    // 回転できるかどうかは読み込み後に決まるので、決まったら合わせ直す
+    window.google.maps.event.addListenerOnce(map, 'renderingtype_changed', () => showWholeHole(map, holeCoords, padding));
+  }, [holeCoords, padding]);
 
-  // マップを初期状態（ホール全体表示・向き・傾き）に戻す
+  // マップを初期状態（ホール全体表示・向き）に戻す
   const handleResetMap = useCallback(() => {
-    if (!mapRef.current || !holeCoords) return;
-    const map = mapRef.current;
-    const bearing = calcBearing(
-      holeCoords.tee.lat, holeCoords.tee.lng,
-      holeCoords.green.lat, holeCoords.green.lng
-    );
-    map.setHeading(bearing);
-    map.setTilt(45);
-    // ティー〜グリーンがちょうど映るように fitBounds
-    const bounds = new window.google.maps.LatLngBounds();
-    bounds.extend(holeCoords.tee);
-    bounds.extend(holeCoords.green);
-    map.fitBounds(bounds, { top: 60, bottom: 60, left: 40, right: 40 });
-  }, [holeCoords]);
+    if (mapRef.current && holeCoords) showWholeHole(mapRef.current, holeCoords, padding);
+  }, [holeCoords, padding]);
 
   // 番号付きマーカーアイコンを生成
   const getShotMarkerIcon = useCallback((shotNumber, shotType, dateColor) => {
-    let fillColor = dateColor || '#667eea';
+    let fillColor = dateColor || '#ffffff';
     if (shotType === 'ob') fillColor = '#e74c3c';
     else if (shotType === 'penalty') fillColor = '#f39c12';
     return {
@@ -104,7 +120,7 @@ const CourseMap = ({ holeNumber, yardage, shots, currentPos, dateColorMap = NO_C
       scale: 14,
       fillColor,
       fillOpacity: 0.9,
-      strokeColor: '#ffffff',
+      strokeColor: fillColor === '#ffffff' ? '#17211b' : '#ffffff',
       strokeWeight: 2,
       labelOrigin: typeof google !== 'undefined'
         ? new google.maps.Point(0, 0)
@@ -137,7 +153,7 @@ const CourseMap = ({ holeNumber, yardage, shots, currentPos, dateColorMap = NO_C
             lng: (from.pos.lng + to.pos.lng) / 2,
           },
           shotType: from.shotType,
-          dateColor: dateColorMap[date] || '#00bcd4',
+          dateColor: dateColorMap[date] || '#ffffff',
         });
       }
     });
@@ -165,23 +181,21 @@ const CourseMap = ({ holeNumber, yardage, shots, currentPos, dateColorMap = NO_C
         mapContainerStyle={MAP_CONTAINER_STYLE}
         center={mapInitializedRef.current ? undefined : mapCenter}
         zoom={mapInitializedRef.current ? undefined : getZoomLevel()}
-        options={MAP_OPTIONS}
+        options={showControls ? MAP_OPTIONS : MAP_OPTIONS_BARE}
         onLoad={onMapLoad}
         onClick={onClick}
       >
-        {/* フェアウェイライン（ティー→グリーン） */}
+        {/* ティーとグリーンを結ぶ点線 */}
         {fairwayPath.length === 2 && (
           <Polyline
             path={fairwayPath}
             options={{
-              strokeColor: '#FFD700',
-              strokeOpacity: 0.6,
-              strokeWeight: 3,
+              strokeOpacity: 0,
               geodesic: true,
               icons: [{
-                icon: { path: 'M 0,-1 0,1', strokeOpacity: 1, scale: 3 },
+                icon: { path: 'M 0,0 0,0.1', strokeColor: '#ffffff', strokeOpacity: 0.95, strokeWeight: 3, scale: 1 },
                 offset: '0',
-                repeat: '20px',
+                repeat: '10px',
               }],
             }}
           />
@@ -228,7 +242,7 @@ const CourseMap = ({ holeNumber, yardage, shots, currentPos, dateColorMap = NO_C
             icon={getShotMarkerIcon(shot.number, shot.shotType, dateColorMap[shot._date])}
             label={{
               text: String(shot.number),
-              color: '#ffffff',
+              color: dateColorMap[shot._date] || shot.shotType === 'ob' || shot.shotType === 'penalty' ? '#ffffff' : '#17211b',
               fontWeight: 'bold',
               fontSize: '12px',
             }}
@@ -259,18 +273,6 @@ const CourseMap = ({ holeNumber, yardage, shots, currentPos, dateColorMap = NO_C
           </>
         )}
 
-        {/* ティー→グリーン距離ライン */}
-        {holeCoords && (
-          <Polyline
-            path={[holeCoords.tee, holeCoords.green]}
-            options={{
-              strokeColor: '#4285F4',
-              strokeOpacity: 0.8,
-              strokeWeight: 2,
-              geodesic: true,
-            }}
-          />
-        )}
       </GoogleMap>
 
       {/* マップ初期状態リセットボタン */}
@@ -278,8 +280,9 @@ const CourseMap = ({ holeNumber, yardage, shots, currentPos, dateColorMap = NO_C
         className="gps-reset-btn"
         onClick={handleResetMap}
         title="マップを初期表示に戻す"
+        aria-label="地図を最初の表示に戻す"
       >
-        🔄
+        ↺
       </button>
 
       {children}

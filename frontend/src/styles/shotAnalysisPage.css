@@ -4,8 +4,8 @@
 
 .sap-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, #0f0c29 0%, #1a1a2e 50%, #16213e 100%);
-  color: #ffffff;
+  background: #fdfdfa;
+  color: var(--text-primary);
   padding: 16px 12px 100px;
   max-width: 600px;
   margin: 0 auto;
@@ -21,16 +21,13 @@
   font-size: 1.4rem;
   font-weight: 700;
   margin: 0;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--text-primary);
 }
 
 .sap-subtitle {
   margin: 4px 0 0;
   font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--text-secondary);
 }
 
 /* ── Round Selector ── */
@@ -55,9 +52,9 @@
   gap: 2px;
   padding: 8px 14px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(23, 33, 27, 0.23);
+  background: rgba(23, 33, 27, 0.04);
+  color: var(--text-secondary);
   font-size: 0.78rem;
   white-space: nowrap;
   cursor: pointer;
@@ -66,14 +63,14 @@
 }
 
 .sap-round-tab:hover {
-  background: rgba(102, 126, 234, 0.15);
-  border-color: rgba(102, 126, 234, 0.4);
+  background: rgba(31, 107, 63, 0.15);
+  border-color: rgba(31, 107, 63, 0.4);
 }
 
 .sap-round-tab.active {
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.3), rgba(118, 75, 162, 0.3));
-  border-color: #667eea;
-  color: #ffffff;
+  background: linear-gradient(135deg, rgba(31, 107, 63, 0.3), rgba(23, 64, 42, 0.3));
+  border-color: #1f6b3f;
+  color: var(--text-primary);
   font-weight: 600;
 }
 
@@ -84,17 +81,17 @@
 
 .sap-round-meta {
   font-size: 0.68rem;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--text-secondary);
 }
 
 .sap-round-tab.active .sap-round-meta {
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--text-secondary);
 }
 
 /* ── Section ── */
 .sap-section {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(23, 33, 27, 0.03);
+  border: 1px solid rgba(23, 33, 27, 0.16);
   border-radius: 16px;
   padding: 16px;
   margin-bottom: 16px;
@@ -104,7 +101,7 @@
   font-size: 1rem;
   font-weight: 700;
   margin: 0 0 12px;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--text-primary);
 }
 
 /* ── Summary Grid ── */
@@ -120,8 +117,8 @@
   align-items: center;
   gap: 4px;
   padding: 12px 8px;
-  background: rgba(102, 126, 234, 0.1);
-  border: 1px solid rgba(102, 126, 234, 0.2);
+  background: rgba(31, 107, 63, 0.1);
+  border: 1px solid rgba(31, 107, 63, 0.2);
   border-radius: 12px;
 }
 
@@ -133,16 +130,16 @@
 .sap-summary-value {
   font-size: 1.4rem;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--text-primary);
 }
 
 .sap-summary-card.warn .sap-summary-value {
-  color: #e74c3c;
+  color: #b3261e;
 }
 
 .sap-summary-label {
   font-size: 0.68rem;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--text-secondary);
 }
 
 /* ── Hole Score Table ── */
@@ -155,19 +152,19 @@
 
 .sap-hole-table-header {
   display: grid;
-  grid-template-columns: 38px 32px 40px 36px 38px 38px 38px 36px;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 3px;
   padding: 6px 6px;
   font-size: 0.68rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--text-secondary);
   text-align: center;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(23, 33, 27, 0.18);
 }
 
 .sap-hole-table-row {
   display: grid;
-  grid-template-columns: 38px 32px 40px 36px 38px 38px 38px 36px;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 4px;
   padding: 8px 8px;
   font-size: 0.78rem;
@@ -178,11 +175,11 @@
 }
 
 .sap-hole-table-row:hover {
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(23, 33, 27, 0.05);
 }
 
 .sap-hole-table-row.good {
-  background: rgba(78, 205, 196, 0.08);
+  background: rgba(31, 107, 63, 0.08);
 }
 
 .sap-hole-table-row.bad {
@@ -191,7 +188,7 @@
 
 .sap-hole-num {
   font-weight: 700;
-  color: #667eea;
+  color: #1f6b3f;
 }
 
 .sap-hole-avg {
@@ -199,12 +196,12 @@
 }
 
 .sap-hole-sd {
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--text-secondary);
   font-size: 0.68rem;
 }
 
 .sap-hole-best {
-  color: #4ecdc4;
+  color: var(--primary-color);
   font-weight: 600;
 }
 
@@ -213,11 +210,11 @@
 }
 
 .sap-hole-diff.under {
-  color: #4ecdc4;
+  color: var(--primary-color);
 }
 
 .sap-hole-diff.over {
-  color: #e74c3c;
+  color: #b3261e;
 }
 
 /* ── Generic Table ── */
@@ -234,9 +231,9 @@
   padding: 6px 8px;
   font-size: 0.7rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--text-secondary);
   text-align: center;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(23, 33, 27, 0.18);
 }
 
 .sap-table-header.six-col {
@@ -262,7 +259,7 @@
 }
 
 .sap-table-row:hover {
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(23, 33, 27, 0.03);
 }
 
 .sap-table-row.six-col {
@@ -283,22 +280,22 @@
 }
 
 .sap-cell-highlight {
-  color: #667eea;
+  color: #1f6b3f;
   font-weight: 700;
 }
 
 .sap-cell-sd {
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--text-secondary);
   font-size: 0.72rem;
 }
 
 .sap-cell-good {
-  color: #4ecdc4;
+  color: var(--primary-color);
   font-weight: 600;
 }
 
 .sap-cell-miss {
-  color: #e74c3c;
+  color: #b3261e;
   font-weight: 600;
 }
 
@@ -311,8 +308,8 @@
 }
 
 .sap-stat-card {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(23, 33, 27, 0.03);
+  border: 1px solid rgba(23, 33, 27, 0.16);
   border-radius: 12px;
   padding: 10px;
   display: flex;
@@ -338,19 +335,19 @@
 
 .sap-stat-count {
   font-size: 0.7rem;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--text-secondary);
 }
 
 .sap-stat-bar {
   height: 4px;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(23, 33, 27, 0.08);
   border-radius: 2px;
   overflow: hidden;
 }
 
 .sap-stat-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, #4ecdc4, #667eea);
+  background: var(--primary-color);
   border-radius: 2px;
   transition: width 0.3s ease;
 }
@@ -360,12 +357,12 @@
   justify-content: space-between;
   align-items: center;
   font-size: 0.68rem;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--text-secondary);
 }
 
 .sap-stat-detail {
   font-size: 0.65rem;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--text-secondary);
 }
 
 /* ── Result Grid ── */
@@ -381,7 +378,7 @@
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(23, 33, 27, 0.03);
   border-radius: 10px;
   border-left: 3px solid;
 }
@@ -394,7 +391,7 @@
 
 .sap-result-count {
   font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--text-secondary);
   min-width: 36px;
   text-align: right;
 }
@@ -402,7 +399,7 @@
 .sap-result-bar {
   flex: 1;
   height: 6px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(23, 33, 27, 0.06);
   border-radius: 3px;
   overflow: hidden;
 }
@@ -418,14 +415,14 @@
   font-weight: 600;
   min-width: 32px;
   text-align: right;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--text-secondary);
 }
 
 /* ── Chart Container ── */
 .sap-chart-container {
   margin-top: 12px;
   padding: 12px 4px;
-  background: rgba(0, 0, 0, 0.15);
+  background: rgba(23, 33, 27, 0.04);
   border-radius: 12px;
 }
 
@@ -434,7 +431,7 @@
   font-weight: 600;
   text-align: center;
   margin: 0 0 8px;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--text-secondary);
 }
 
 /* ── Empty State ── */
@@ -450,13 +447,13 @@
 
 .sap-empty p {
   font-size: 0.9rem;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--text-secondary);
   margin: 0 0 8px;
 }
 
 .sap-empty-hint {
   font-size: 0.75rem !important;
-  color: rgba(255, 255, 255, 0.4) !important;
+  color: var(--text-secondary) !important;
   line-height: 1.6;
   margin-bottom: 24px !important;
 }
@@ -466,7 +463,7 @@
   padding: 10px 24px;
   border-radius: 12px;
   border: none;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--primary-color);
   color: #ffffff;
   font-weight: 600;
   font-size: 0.85rem;
@@ -490,7 +487,9 @@
 
   .sap-hole-table-header,
   .sap-hole-table-row {
-    grid-template-columns: 34px 28px 36px 32px 34px 34px 34px 32px;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    padding-left: 0;
+    padding-right: 0;
     font-size: 0.65rem;
     gap: 2px;
   }
@@ -505,8 +504,8 @@
 }
 
 .sap-slope-detail-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(23, 33, 27, 0.02);
+  border: 1px solid rgba(23, 33, 27, 0.16);
   border-radius: 12px;
   padding: 10px 12px;
   display: flex;
@@ -523,12 +522,12 @@
 .sap-slope-detail-title {
   font-size: 0.85rem;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--text-primary);
 }
 
 .sap-slope-detail-count {
   font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--text-secondary);
 }
 
 /* Stacked horizontal bar per slope */
@@ -537,7 +536,7 @@
   height: 10px;
   border-radius: 5px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(23, 33, 27, 0.05);
 }
 
 .sap-slope-stacked-segment {
@@ -561,20 +560,20 @@
   border-radius: 8px;
   border: 1px solid;
   font-size: 0.68rem;
-  color: rgba(255, 255, 255, 0.75);
-  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-primary);
+  background: rgba(23, 33, 27, 0.02);
 }
 
 .sap-slope-result-tag strong {
-  color: #ffffff;
+  color: var(--text-primary);
   font-weight: 700;
 }
 
 /* recharts label color override */
 .sap-chart-container .recharts-text {
-  fill: rgba(255, 255, 255, 0.7) !important;
+  fill: var(--text-secondary) !important;
 }
 
 .sap-chart-container .recharts-legend-item-text {
-  color: rgba(255, 255, 255, 0.7) !important;
+  color: var(--text-secondary) !important;
 }

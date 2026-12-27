@@ -197,8 +197,14 @@
 }
 
 @media (max-width: 768px) {
+  .course-select-page { padding: 0; }
+
+  .course-select-page h1 { font-size: 1.3rem; }
+
+  .hole-card-info { padding: 0.75rem; }
+
   .holes-grid {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     gap: 1rem;
   }
 

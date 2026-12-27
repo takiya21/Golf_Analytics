@@ -10,16 +10,16 @@
   text-align: center;
   font-size: 1.2rem;
   font-weight: 700;
-  color: white;
+  color: var(--text-primary);
   padding: 1rem;
   margin: 0;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: #fdfdfa;
+  border-bottom: 1px solid rgba(23, 33, 27, 0.18);
 }
 
 .shot-analysis {
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-  color: white;
+  background: #fdfdfa;
+  color: var(--text-primary);
   min-height: 300px;
 }
 
@@ -27,7 +27,7 @@
 .shot-analysis-empty {
   text-align: center;
   padding: 3rem 1.5rem;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--text-secondary);
 }
 
 .shot-analysis-empty p:first-child {
@@ -38,21 +38,21 @@
 
 .shot-analysis-empty-hint {
   font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.35);
+  color: var(--text-secondary);
 }
 
 
 /* ── セクション ── */
 .shot-analysis-section {
   padding: 1.25rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(23, 33, 27, 0.16);
 }
 
 .shot-analysis-title {
   font-size: 1rem;
   font-weight: 700;
   margin: 0 0 1rem;
-  color: rgba(255, 255, 255, 0.95);
+  color: var(--text-primary);
 }
 
 
@@ -69,31 +69,31 @@
   flex-direction: column;
   align-items: center;
   padding: 0.75rem 0.5rem;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(23, 33, 27, 0.04);
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(23, 33, 27, 0.18);
 }
 
 .shot-analysis-summary-card.highlight {
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.15), rgba(118, 75, 162, 0.15));
-  border-color: rgba(102, 126, 234, 0.3);
+  background: linear-gradient(135deg, rgba(31, 107, 63, 0.15), rgba(23, 64, 42, 0.15));
+  border-color: rgba(31, 107, 63, 0.3);
 }
 
 .summary-card-value {
   font-size: 1.3rem;
   font-weight: 800;
   line-height: 1.2;
-  color: white;
+  color: var(--text-primary);
 }
 
 .shot-analysis-summary-card.highlight .summary-card-value {
-  color: #667eea;
+  color: #1f6b3f;
 }
 
 .summary-card-label {
   font-size: 0.65rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--text-secondary);
   margin-top: 0.15rem;
 }
 
@@ -102,7 +102,7 @@
 .shot-analysis-table {
   border-radius: 10px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(23, 33, 27, 0.18);
   margin-bottom: 1rem;
 }
 
@@ -110,10 +110,10 @@
   display: grid;
   grid-template-columns: 1.2fr repeat(5, 1fr);
   padding: 0.6rem 0.75rem;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(23, 33, 27, 0.06);
   font-size: 0.7rem;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--text-secondary);
   text-align: center;
 }
 
@@ -126,14 +126,14 @@
   grid-template-columns: 1.2fr repeat(5, 1fr);
   padding: 0.55rem 0.75rem;
   font-size: 0.78rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid rgba(23, 33, 27, 0.13);
   text-align: center;
   align-items: center;
   transition: background 0.15s;
 }
 
 .shot-analysis-table-row:hover {
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(23, 33, 27, 0.02);
 }
 
 .shot-analysis-table-row span:first-child {
@@ -143,21 +143,21 @@
 .shot-analysis-club-name,
 .shot-analysis-slope-name {
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--text-primary);
 }
 
 .shot-analysis-highlight {
   font-weight: 700;
-  color: #667eea;
+  color: #1f6b3f;
 }
 
 .shot-analysis-good {
-  color: #4ecdc4;
+  color: var(--primary-color);
   font-weight: 600;
 }
 
 .shot-analysis-miss {
-  color: #e74c3c;
+  color: #b3261e;
   font-weight: 600;
 }
 
@@ -178,9 +178,9 @@
 
 .shot-analysis-card {
   padding: 0.75rem;
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(23, 33, 27, 0.03);
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(23, 33, 27, 0.16);
 }
 
 .shot-analysis-card-header {
@@ -203,12 +203,12 @@
 .shot-analysis-card-count {
   font-size: 0.7rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--text-secondary);
 }
 
 .shot-analysis-card-bar {
   height: 6px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(23, 33, 27, 0.06);
   border-radius: 3px;
   overflow: hidden;
   margin-bottom: 0.4rem;
@@ -224,7 +224,7 @@
   display: flex;
   justify-content: space-between;
   font-size: 0.65rem;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--text-secondary);
 }
 
 .shot-analysis-card-results {
@@ -242,9 +242,9 @@
 
 .shot-analysis-result-card {
   padding: 0.65rem;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(23, 33, 27, 0.02);
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(23, 33, 27, 0.2);
   border-left: 3px solid;
   display: flex;
   flex-direction: column;
@@ -258,12 +258,12 @@
 
 .result-card-count {
   font-size: 0.7rem;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--text-secondary);
 }
 
 .result-card-bar {
   height: 5px;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(23, 33, 27, 0.06);
   border-radius: 3px;
   overflow: hidden;
 }
@@ -283,27 +283,27 @@
 
 /* ── チャートコンテナ ── */
 .shot-analysis-chart-container {
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(23, 33, 27, 0.02);
   border-radius: 12px;
   padding: 1rem;
   margin-top: 0.75rem;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(23, 33, 27, 0.14);
 }
 
 .shot-analysis-chart-container h4 {
   margin: 0 0 0.75rem;
   font-size: 0.85rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--text-secondary);
 }
 
 /* recharts ツールチップ */
 .shot-analysis .recharts-tooltip-item {
-  color: rgba(255, 255, 255, 0.9) !important;
+  color: var(--text-primary) !important;
 }
 
 .shot-analysis .recharts-legend-item-text {
-  color: rgba(255, 255, 255, 0.7) !important;
+  color: var(--text-secondary) !important;
   font-size: 0.75rem !important;
 }
 
@@ -314,7 +314,7 @@
 }
 
 .shot-analysis-sd {
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--text-secondary);
   font-size: 0.72rem;
 }
 
@@ -326,8 +326,8 @@
 }
 
 .shot-analysis-slope-detail-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(23, 33, 27, 0.02);
+  border: 1px solid rgba(23, 33, 27, 0.16);
   border-radius: 12px;
   padding: 10px 12px;
   display: flex;
@@ -344,12 +344,12 @@
 .shot-analysis-slope-detail-title {
   font-size: 0.85rem;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--text-primary);
 }
 
 .shot-analysis-slope-detail-count {
   font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--text-secondary);
 }
 
 .shot-analysis-slope-stacked-bar {
@@ -357,7 +357,7 @@
   height: 10px;
   border-radius: 5px;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(23, 33, 27, 0.05);
 }
 
 .shot-analysis-slope-stacked-segment {
@@ -380,12 +380,12 @@
   border-radius: 8px;
   border: 1px solid;
   font-size: 0.68rem;
-  color: rgba(255, 255, 255, 0.75);
-  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-primary);
+  background: rgba(23, 33, 27, 0.02);
 }
 
 .shot-analysis-slope-result-tag strong {
-  color: #ffffff;
+  color: var(--text-primary);
   font-weight: 700;
 }
 

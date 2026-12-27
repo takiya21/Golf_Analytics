@@ -69,9 +69,9 @@
 }
 
 .accent-green  { background: rgba(46,125,50,0.08);  color: #2e7d32; }
-.accent-blue   { background: rgba(102,126,234,0.1);  color: #667eea; }
+.accent-blue   { background: rgba(31, 107, 63,0.1);  color: #1f6b3f; }
 .accent-orange { background: rgba(245,158,11,0.1);   color: #d97706; }
-.accent-purple { background: rgba(118,75,162,0.1);   color: #764ba2; }
+.accent-purple { background: rgba(23, 64, 42,0.1);   color: #17402a; }
 .accent-teal   { background: rgba(78,205,196,0.1);   color: #0d9488; }
 .accent-red    { background: rgba(239,68,68,0.1);    color: #dc2626; }
 
@@ -330,8 +330,8 @@
 }
 
 .on-rate-card.combined {
-  border-color: #c3dafe;
-  background: linear-gradient(135deg, #ebf4ff, #c3dafe);
+  border-color: #b9d3c1;
+  background: linear-gradient(135deg, #ebf4ff, #b9d3c1);
 }
 
 .on-rate-label {
@@ -389,7 +389,7 @@
 
 .on-rate-table .hole-num-cell {
   font-weight: 700;
-  color: #667eea;
+  color: #1f6b3f;
 }
 
 .on-rate-table .data-count {

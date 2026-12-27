@@ -43,3 +43,25 @@ export function shotDistanceYards(from, to) {
   if (!from?.pos || !to?.pos) return null;
   return metersToYards(calcDistanceMeters(from.pos.lat, from.pos.lng, to.pos.lat, to.pos.lng));
 }
+
+/**
+ * 指定した距離（メートル）が、画面上でちょうど pixels の長さになる Google Maps のズーム値
+ */
+export function zoomToFit(meters, lat, pixels) {
+  const metersPerPixelAtZoom0 = 156543.03392 * Math.cos((lat * Math.PI) / 180);
+  return Math.log2((metersPerPixelAtZoom0 * Math.max(pixels, 1)) / meters);
+}
+
+/**
+ * pos から、bearing の向きに forward メートル、その右手に right メートル動いた地点（数百 m までの近似）
+ */
+export function offsetPosition(pos, bearing, forward, right) {
+  const rad = (bearing * Math.PI) / 180;
+  const north = forward * Math.cos(rad) - right * Math.sin(rad);
+  const east = forward * Math.sin(rad) + right * Math.cos(rad);
+  const metersPerDegree = 111195;
+  return {
+    lat: pos.lat + north / metersPerDegree,
+    lng: pos.lng + east / (metersPerDegree * Math.cos((pos.lat * Math.PI) / 180)),
+  };
+}

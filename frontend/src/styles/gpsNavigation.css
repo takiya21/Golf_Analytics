@@ -4,7 +4,7 @@
 
 /* ─── GPS Navigation Section ─── */
 .gps-nav-section {
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  background: #fdfdfa;
   padding: 0;
   position: relative;
   overflow: hidden;
@@ -17,7 +17,7 @@
   justify-content: center;
   gap: 0.75rem;
   padding: 0.75rem 1rem;
-  background: rgba(0, 0, 0, 0.6);
+  background: #fdfdfa;
   backdrop-filter: blur(10px);
   flex-wrap: wrap;
   z-index: 10;
@@ -36,21 +36,21 @@
 }
 
 .gps-hole-badge {
-  background: linear-gradient(135deg, #667eea, #764ba2);
+  background: var(--primary-color);
   color: white;
   font-size: 1.1rem;
 }
 
 .gps-par-badge {
-  background: rgba(78, 205, 196, 0.2);
-  color: #4ecdc4;
-  border: 1px solid rgba(78, 205, 196, 0.4);
+  background: rgba(31, 107, 63, 0.2);
+  color: var(--primary-color);
+  border: 1px solid rgba(31, 107, 63, 0.4);
 }
 
 .gps-yard-badge {
-  background: rgba(255, 255, 255, 0.1);
-  color: #e0e0e0;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(23, 33, 27, 0.08);
+  color: var(--text-primary);
+  border: 1px solid rgba(23, 33, 27, 0.28);
 }
 
 .gps-remaining-badge {
@@ -97,7 +97,7 @@
 .gps-distance-panel {
   display: flex;
   gap: 0;
-  background: rgba(0, 0, 0, 0.7);
+  background: #fdfdfa;
   backdrop-filter: blur(10px);
 }
 
@@ -107,7 +107,7 @@
   flex-direction: column;
   align-items: center;
   padding: 0.75rem 1rem;
-  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  border-right: 1px solid rgba(23, 33, 27, 0.18);
 }
 
 .gps-distance-item:last-child {
@@ -127,16 +127,16 @@
 }
 
 .gps-distance-green .gps-distance-value {
-  color: #00C851;
+  color: var(--primary-color);
 }
 
 .gps-distance-tee .gps-distance-value {
-  color: #FF6B6B;
+  color: #b3261e;
 }
 
 .gps-distance-item.gps-waiting {
   padding: 1rem;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--text-secondary);
   font-size: 0.85rem;
 }
 
@@ -145,7 +145,7 @@
   display: block;
   width: 100%;
   padding: 0.9rem 1.5rem;
-  background: linear-gradient(135deg, #00C851, #2E7D32);
+  background: var(--primary-color);
   color: white;
   border: none;
   font-size: 1rem;
@@ -156,14 +156,14 @@
 }
 
 .btn-green-detail:hover {
-  background: linear-gradient(135deg, #00E676, #388E3C);
+  background: var(--secondary-color);
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(0, 200, 81, 0.4);
 }
 
 /* GPS エラーメッセージ */
 .gps-error-msg {
-  color: #ff6b6b;
+  color: #b3261e;
   font-size: 0.85rem;
   text-align: center;
   padding: 0.5rem;
@@ -185,7 +185,7 @@
 }
 
 .gps-nav-fallback-header h3 {
-  color: white;
+  color: var(--text-primary);
   margin: 0;
   font-size: 1.2rem;
 }
@@ -195,22 +195,22 @@
 }
 
 .gps-nav-setup-guide {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(23, 33, 27, 0.06);
   border-radius: 8px;
   padding: 1rem 1.5rem;
   margin: 1rem 0;
   text-align: left;
-  border-left: 3px solid #667eea;
+  border-left: 3px solid #1f6b3f;
 }
 
 .gps-nav-setup-guide p {
-  color: rgba(255, 255, 255, 0.8);
+  color: var(--text-primary);
   margin: 0 0 0.75rem;
   font-weight: 600;
 }
 
 .gps-nav-setup-guide ol {
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--text-secondary);
   padding-left: 1.25rem;
   margin: 0;
 }
@@ -221,16 +221,16 @@
 }
 
 .gps-nav-setup-guide a {
-  color: #4ecdc4;
+  color: var(--primary-color);
   text-decoration: underline;
 }
 
 .gps-nav-setup-guide code {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(23, 33, 27, 0.08);
   padding: 0.15rem 0.4rem;
   border-radius: 3px;
   font-size: 0.8rem;
-  color: #ffd700;
+  color: #8f4e00;
 }
 
 /* ロード中 */
@@ -241,14 +241,14 @@
   justify-content: center;
   padding: 3rem;
   gap: 1rem;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--text-secondary);
 }
 
 .gps-spinner {
   width: 36px;
   height: 36px;
-  border: 3px solid rgba(255, 255, 255, 0.2);
-  border-top-color: #4ecdc4;
+  border: 3px solid rgba(23, 33, 27, 0.28);
+  border-top-color: #1f6b3f;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -261,12 +261,12 @@
 .gps-nav-error {
   padding: 2rem;
   text-align: center;
-  color: #ff6b6b;
+  color: #b3261e;
 }
 
 .gps-error-detail {
   font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--text-secondary);
   margin-top: 0.5rem;
 }
 
@@ -318,7 +318,7 @@
   justify-content: space-between;
   align-items: flex-start;
   padding: 1.25rem 1.5rem;
-  background: linear-gradient(135deg, #2E7D32, #388E3C);
+  background: var(--secondary-color);
   color: white;
   border-radius: 16px 16px 0 0;
 }
@@ -469,13 +469,13 @@
 }
 
 .green-pin-tag {
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+  background: linear-gradient(135deg, rgba(31, 107, 63, 0.1), rgba(23, 64, 42, 0.1));
   padding: 0.3rem 0.7rem;
   border-radius: 16px;
   font-size: 0.8rem;
   font-weight: 600;
   color: #555;
-  border: 1px solid rgba(102, 126, 234, 0.2);
+  border: 1px solid rgba(31, 107, 63, 0.2);
 }
 
 /* 攻略メモ */
@@ -504,7 +504,7 @@
 
 .green-notes-textarea:focus {
   outline: none;
-  border-color: #4ecdc4;
+  border-color: #1f6b3f;
 }
 
 .green-notes-actions {
@@ -523,8 +523,8 @@
 }
 
 .green-notes-display:hover {
-  border-color: #4ecdc4;
-  background: rgba(78, 205, 196, 0.05);
+  border-color: #1f6b3f;
+  background: rgba(31, 107, 63, 0.05);
 }
 
 .green-notes-display p {

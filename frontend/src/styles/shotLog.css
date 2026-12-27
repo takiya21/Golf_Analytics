@@ -20,7 +20,7 @@
 }
 
 .shotlog-modal-content {
-  background: #1a1a2e;
+  background: #fdfdfa;
   border-radius: 20px 20px 0 0;
   width: 100%;
   max-width: 500px;
@@ -28,7 +28,7 @@
   overflow-y: auto;
   box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.5);
   animation: slideUp 0.3s ease;
-  color: white;
+  color: var(--text-primary);
 }
 
 .shotlog-modal-header {
@@ -36,7 +36,7 @@
   justify-content: space-between;
   align-items: center;
   padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-bottom: 1px solid rgba(23, 33, 27, 0.18);
 }
 
 .shotlog-modal-header h3 {
@@ -46,9 +46,9 @@
 }
 
 .shotlog-modal-close {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(23, 33, 27, 0.08);
   border: none;
-  color: white;
+  color: var(--text-primary);
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -61,7 +61,7 @@
 }
 
 .shotlog-modal-close:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(23, 33, 27, 0.2);
 }
 
 /* 位置情報表示 */
@@ -71,7 +71,7 @@
   gap: 0.5rem;
   padding: 0.75rem 1.5rem;
   background: rgba(66, 133, 244, 0.1);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(23, 33, 27, 0.13);
 }
 
 .shotlog-pos-icon {
@@ -80,14 +80,14 @@
 
 .shotlog-pos-text {
   font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--text-secondary);
   font-family: monospace;
 }
 
 /* セクション */
 .shotlog-modal-section {
   padding: 1rem 1.5rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(23, 33, 27, 0.13);
 }
 
 .shotlog-modal-label {
@@ -95,7 +95,7 @@
   font-size: 0.9rem;
   font-weight: 600;
   margin-bottom: 0.75rem;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--text-primary);
 }
 
 /* クラブ選択グリッド */
@@ -107,10 +107,10 @@
 
 .shotlog-club-btn {
   padding: 0.6rem 0.25rem;
-  border: 2px solid rgba(255, 255, 255, 0.15);
+  border: 2px solid rgba(23, 33, 27, 0.23);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.8);
+  background: rgba(23, 33, 27, 0.04);
+  color: var(--text-primary);
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
@@ -119,15 +119,15 @@
 }
 
 .shotlog-club-btn:hover {
-  background: rgba(102, 126, 234, 0.2);
-  border-color: rgba(102, 126, 234, 0.4);
+  background: rgba(31, 107, 63, 0.2);
+  border-color: rgba(31, 107, 63, 0.4);
 }
 
 .shotlog-club-btn.active {
-  background: linear-gradient(135deg, #667eea, #764ba2);
-  border-color: #667eea;
+  background: var(--primary-color);
+  border-color: #1f6b3f;
   color: white;
-  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 2px 8px rgba(31, 107, 63, 0.4);
 }
 
 /* ライ選択 */
@@ -139,10 +139,10 @@
 
 .shotlog-lie-btn {
   padding: 0.6rem 0.25rem;
-  border: 2px solid rgba(255, 255, 255, 0.15);
+  border: 2px solid rgba(23, 33, 27, 0.23);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.8);
+  background: rgba(23, 33, 27, 0.04);
+  color: var(--text-primary);
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
@@ -151,15 +151,15 @@
 }
 
 .shotlog-lie-btn:hover {
-  background: rgba(78, 205, 196, 0.2);
-  border-color: rgba(78, 205, 196, 0.4);
+  background: rgba(31, 107, 63, 0.2);
+  border-color: rgba(31, 107, 63, 0.4);
 }
 
 .shotlog-lie-btn.active {
-  background: linear-gradient(135deg, #4ecdc4, #44bd9e);
-  border-color: #4ecdc4;
+  background: var(--primary-color);
+  border-color: #1f6b3f;
   color: white;
-  box-shadow: 0 2px 8px rgba(78, 205, 196, 0.4);
+  box-shadow: 0 2px 8px rgba(31, 107, 63, 0.4);
 }
 
 /* ── 地点状況グリッド ── */
@@ -175,10 +175,10 @@
   align-items: center;
   gap: 0.2rem;
   padding: 0.55rem 0.25rem;
-  border: 2px solid rgba(255, 255, 255, 0.15);
+  border: 2px solid rgba(23, 33, 27, 0.23);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.8);
+  background: rgba(23, 33, 27, 0.04);
+  color: var(--text-primary);
   font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
@@ -187,15 +187,15 @@
 }
 
 .shotlog-position-btn:hover {
-  background: rgba(78, 205, 196, 0.2);
-  border-color: rgba(78, 205, 196, 0.4);
+  background: rgba(31, 107, 63, 0.2);
+  border-color: rgba(31, 107, 63, 0.4);
 }
 
 .shotlog-position-btn.active {
-  background: linear-gradient(135deg, #4ecdc4, #44bd9e);
-  border-color: #4ecdc4;
+  background: var(--primary-color);
+  border-color: #1f6b3f;
   color: white;
-  box-shadow: 0 2px 8px rgba(78, 205, 196, 0.4);
+  box-shadow: 0 2px 8px rgba(31, 107, 63, 0.4);
 }
 
 .shotlog-position-icon {
@@ -220,10 +220,10 @@
   align-items: center;
   gap: 0.35rem;
   padding: 0.55rem 0.5rem;
-  border: 2px solid rgba(255, 255, 255, 0.15);
+  border: 2px solid rgba(23, 33, 27, 0.23);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.8);
+  background: rgba(23, 33, 27, 0.04);
+  color: var(--text-primary);
   cursor: pointer;
   transition: all 0.2s ease;
   user-select: none;
@@ -236,8 +236,8 @@
 
 .shotlog-slope-checkbox.checked {
   background: linear-gradient(135deg, rgba(255, 159, 67, 0.25), rgba(255, 107, 107, 0.2));
-  border-color: #ff9f43;
-  color: white;
+  border-color: #b86a14;
+  color: var(--text-primary);
   box-shadow: 0 2px 8px rgba(255, 159, 67, 0.3);
 }
 
@@ -252,7 +252,7 @@
   width: 18px;
   height: 18px;
   border-radius: 4px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
+  border: 2px solid rgba(23, 33, 27, 0.3);
   font-size: 0.7rem;
   font-weight: 800;
   flex-shrink: 0;
@@ -260,8 +260,8 @@
 }
 
 .shotlog-slope-checkbox.checked .shotlog-slope-check-mark {
-  background: #ff9f43;
-  border-color: #ff9f43;
+  background: #b86a14;
+  border-color: #b86a14;
   color: white;
 }
 
@@ -279,7 +279,7 @@
 .shotlog-label-hint {
   font-size: 0.7rem;
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.45);
+  color: var(--text-secondary);
 }
 
 /* ── ショット結果グリッド ── */
@@ -295,10 +295,10 @@
   align-items: center;
   gap: 0.15rem;
   padding: 0.55rem 0.25rem;
-  border: 2px solid rgba(255, 255, 255, 0.15);
+  border: 2px solid rgba(23, 33, 27, 0.23);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.8);
+  background: rgba(23, 33, 27, 0.04);
+  color: var(--text-primary);
   font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
@@ -307,15 +307,15 @@
 }
 
 .shotlog-result-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.25);
+  background: rgba(23, 33, 27, 0.1);
+  border-color: rgba(23, 33, 27, 0.3);
 }
 
 .shotlog-result-btn.active.shotlog-result-good {
-  background: linear-gradient(135deg, #4ecdc4, #44bd9e);
-  border-color: #4ecdc4;
+  background: var(--primary-color);
+  border-color: #1f6b3f;
   color: white;
-  box-shadow: 0 2px 8px rgba(78, 205, 196, 0.4);
+  box-shadow: 0 2px 8px rgba(31, 107, 63, 0.4);
 }
 
 .shotlog-result-btn.active.shotlog-result-fat {
@@ -368,10 +368,10 @@
 .shotlog-btn-cancel {
   flex: 1;
   padding: 0.85rem;
-  border: 2px solid rgba(255, 255, 255, 0.2);
+  border: 2px solid rgba(23, 33, 27, 0.28);
   border-radius: 10px;
   background: transparent;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--text-secondary);
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
@@ -379,7 +379,7 @@
 }
 
 .shotlog-btn-cancel:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(23, 33, 27, 0.06);
 }
 
 .shotlog-btn-save {
@@ -387,18 +387,18 @@
   padding: 0.85rem;
   border: none;
   border-radius: 10px;
-  background: linear-gradient(135deg, #667eea, #764ba2);
+  background: var(--primary-color);
   color: white;
   font-size: 0.95rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s;
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 4px 12px rgba(31, 107, 63, 0.4);
 }
 
 .shotlog-btn-save:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(102, 126, 234, 0.5);
+  box-shadow: 0 6px 16px rgba(31, 107, 63, 0.5);
 }
 
 /* モーダル内削除ボタン */
@@ -408,7 +408,7 @@
   border: 2px solid rgba(255, 107, 107, 0.5);
   border-radius: 10px;
   background: transparent;
-  color: #ff6b6b;
+  color: #b3261e;
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
@@ -436,7 +436,7 @@
 .gps-reset-btn {
   position: absolute;
   top: 12px;
-  right: 12px;
+  left: 12px; /* 右上は地図の全画面ボタン */
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -473,14 +473,14 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.75rem 1.5rem;
-  background: linear-gradient(135deg, #667eea, #764ba2);
+  background: var(--record-color);
   color: white;
   border: none;
   border-radius: 30px;
   font-size: 0.95rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 4px 20px rgba(102, 126, 234, 0.5);
+  box-shadow: 0 4px 20px rgba(8, 20, 12, 0.5);
   transition: all 0.3s ease;
   z-index: 10;
   white-space: nowrap;
@@ -488,7 +488,7 @@
 
 .shotlog-record-btn:hover {
   transform: translateX(-50%) translateY(-2px);
-  box-shadow: 0 6px 24px rgba(102, 126, 234, 0.6);
+  box-shadow: 0 6px 24px rgba(8, 20, 12, 0.6);
 }
 
 .shotlog-record-btn:active {
@@ -506,25 +506,25 @@
 
 /* ── マップ上の距離ラベル（ショット間） ── */
 .shotlog-distance-label {
-  background: rgba(0, 0, 0, 0.75);
-  color: #00e5ff;
-  padding: 3px 8px;
-  border-radius: 10px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  white-space: nowrap;
-  transform: translate(-50%, -50%);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  width: max-content;
+  padding: 2px 9px 3px;
+  border-radius: 14px;
+  background: rgba(20, 36, 26, 0.88);
+  color: white;
+  font-family: var(--font-number);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
   pointer-events: none;
-  border: 1px solid rgba(0, 229, 255, 0.3);
+  transform: translate(10px, -50%);
 }
 
 
 /* ── 日付セレクター（複数選択対応） ── */
 .shotlog-date-selector {
   padding: 0.75rem 1.25rem;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: #fdfdfa;
+  border-top: 1px solid rgba(23, 33, 27, 0.18);
 }
 
 .shotlog-date-header {
@@ -537,15 +537,15 @@
 .shotlog-date-label {
   font-size: 0.8rem;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--text-secondary);
 }
 
 .shotlog-date-all-btn {
   padding: 0.3rem 0.7rem;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(23, 33, 27, 0.3);
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.6);
+  background: rgba(23, 33, 27, 0.04);
+  color: var(--text-secondary);
   font-size: 0.72rem;
   font-weight: 600;
   cursor: pointer;
@@ -553,18 +553,18 @@
 }
 
 .shotlog-date-all-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.4);
+  background: rgba(23, 33, 27, 0.08);
+  border-color: rgba(23, 33, 27, 0.3);
 }
 
 .shotlog-date-all-active {
-  background: linear-gradient(135deg, #667eea, #764ba2);
+  background: var(--primary-color);
   border-color: transparent;
   color: white;
 }
 
 .shotlog-date-all-active:hover {
-  background: linear-gradient(135deg, #5a71d4, #6a4299);
+  background: var(--secondary-color);
 }
 
 .shotlog-date-tabs {
@@ -587,10 +587,10 @@
   align-items: center;
   gap: 0.35rem;
   padding: 0.45rem 0.85rem;
-  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  border: 1.5px solid rgba(23, 33, 27, 0.28);
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.6);
+  background: rgba(23, 33, 27, 0.04);
+  color: var(--text-secondary);
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
@@ -599,18 +599,18 @@
 }
 
 .shotlog-date-tab:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(23, 33, 27, 0.08);
+  border-color: rgba(23, 33, 27, 0.3);
 }
 
 .shotlog-date-tab-active {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(23, 33, 27, 0.1);
   border-width: 2px;
-  color: white;
+  color: var(--text-primary);
 }
 
 .shotlog-date-tab-active:hover {
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(23, 33, 27, 0.14);
 }
 
 .shotlog-date-color-dot {
@@ -622,14 +622,14 @@
 
 .shotlog-date-tab-new {
   border-style: dashed;
-  border-color: rgba(102, 126, 234, 0.5);
-  color: rgba(102, 126, 234, 0.8);
+  border-color: rgba(31, 107, 63, 0.5);
+  color: rgba(31, 107, 63, 0.8);
 }
 
 .shotlog-date-tab-new:hover {
-  background: rgba(102, 126, 234, 0.1);
-  border-color: rgba(102, 126, 234, 0.7);
-  color: #667eea;
+  background: rgba(31, 107, 63, 0.1);
+  border-color: rgba(31, 107, 63, 0.7);
+  color: #1f6b3f;
 }
 
 .shotlog-date-tab-count {
@@ -642,7 +642,7 @@
 .shotlog-header-date {
   font-size: 0.8rem;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--text-secondary);
 }
 
 /* 日付グループヘッダー（複数日付表示時） */
@@ -651,8 +651,8 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.5rem 1rem;
-  background: rgba(255, 255, 255, 0.04);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(23, 33, 27, 0.03);
+  border-bottom: 1px solid rgba(23, 33, 27, 0.16);
 }
 
 .shotlog-date-group-dot {
@@ -665,7 +665,7 @@
 .shotlog-date-group-text {
   font-size: 0.78rem;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--text-secondary);
   letter-spacing: 0.5px;
 }
 
@@ -680,9 +680,9 @@
 
 /* ── ショットログパネル ── */
 .shotlog-panel {
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  background: #fdfdfa;
   padding: 0;
-  color: white;
+  color: var(--text-primary);
 }
 
 .shotlog-panel-header {
@@ -690,8 +690,8 @@
   justify-content: space-between;
   align-items: center;
   padding: 1rem 1.25rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid rgba(23, 33, 27, 0.18);
+  border-bottom: 1px solid rgba(23, 33, 27, 0.18);
 }
 
 .shotlog-panel-header h3 {
@@ -705,7 +705,7 @@
   border: 1px solid rgba(255, 107, 107, 0.4);
   border-radius: 6px;
   background: rgba(255, 107, 107, 0.1);
-  color: #ff6b6b;
+  color: #b3261e;
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
@@ -720,7 +720,7 @@
 .shotlog-empty {
   padding: 2rem 1.5rem;
   text-align: center;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--text-secondary);
 }
 
 .shotlog-empty p {
@@ -731,7 +731,7 @@
 .shotlog-empty-hint {
   margin-top: 0.5rem !important;
   font-size: 0.8rem !important;
-  color: rgba(255, 255, 255, 0.35) !important;
+  color: var(--text-secondary) !important;
 }
 
 /* 合計距離 */
@@ -740,20 +740,20 @@
   justify-content: space-between;
   align-items: center;
   padding: 0.75rem 1.25rem;
-  background: rgba(102, 126, 234, 0.1);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(31, 107, 63, 0.1);
+  border-bottom: 1px solid rgba(23, 33, 27, 0.13);
 }
 
 .shotlog-total-label {
   font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--text-secondary);
   font-weight: 500;
 }
 
 .shotlog-total-value {
   font-size: 1.2rem;
   font-weight: 800;
-  color: #00e5ff;
+  color: var(--primary-color);
 }
 
 /* ショット一覧 */
@@ -766,12 +766,12 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.65rem 1.25rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(23, 33, 27, 0.13);
   transition: background 0.2s;
 }
 
 .shotlog-item:hover {
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(23, 33, 27, 0.02);
 }
 
 .shotlog-item-ob {
@@ -783,11 +783,11 @@
 }
 
 .shotlog-item-putt {
-  border-left: 3px solid #667eea;
+  border-left: 3px solid #1f6b3f;
 }
 
 .shotlog-item-normal {
-  border-left: 3px solid #4ecdc4;
+  border-left: 3px solid #1f6b3f;
 }
 
 /* 番号 */
@@ -806,7 +806,7 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #667eea, #764ba2);
+  background: var(--primary-color);
   color: white;
   font-size: 0.8rem;
   font-weight: 800;
@@ -829,15 +829,15 @@
 .shotlog-club-badge {
   padding: 0.2rem 0.5rem;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(23, 33, 27, 0.1);
   font-size: 0.8rem;
   font-weight: 700;
-  color: white;
+  color: var(--text-primary);
 }
 
 .shotlog-lie-badge {
   font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--text-secondary);
 }
 
 .shotlog-type-badge {
@@ -851,7 +851,7 @@
 .shotlog-item-distance {
   margin-top: 0.25rem;
   font-size: 0.8rem;
-  color: #00e5ff;
+  color: var(--primary-color);
 }
 
 .shotlog-item-distance strong {
@@ -880,7 +880,7 @@
   border: 1px solid rgba(255, 159, 67, 0.3);
   font-size: 0.65rem;
   font-weight: 600;
-  color: #ff9f43;
+  color: #8f4e00;
   white-space: nowrap;
 }
 
@@ -911,7 +911,10 @@
   cursor: pointer;
   padding: 0.2rem 0.3rem;
   transition: opacity 0.2s, transform 0.2s;
-  opacity: 0.5;
+  min-height: 36px;
+  color: var(--text-secondary);
+  font: inherit;
+  text-decoration: underline;
   line-height: 1;
 }
 
@@ -928,7 +931,10 @@
   cursor: pointer;
   padding: 0.2rem 0.3rem;
   transition: opacity 0.2s, transform 0.2s;
-  opacity: 0.5;
+  min-height: 36px;
+  color: var(--text-secondary);
+  font: inherit;
+  text-decoration: underline;
   line-height: 1;
   flex-shrink: 0;
 }
@@ -942,18 +948,18 @@
 /* ── クラブ別飛距離統計 ── */
 .shotlog-club-stats {
   padding: 1rem 1.25rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid rgba(23, 33, 27, 0.18);
 }
 
 .shotlog-club-stats h4 {
   margin: 0 0 0.75rem;
   font-size: 0.95rem;
   font-weight: 700;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--text-primary);
 }
 
 .shotlog-club-stats-table {
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(23, 33, 27, 0.18);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -963,10 +969,10 @@
   grid-template-columns: 1fr 1fr 1fr 1fr 0.7fr;
   gap: 0;
   padding: 0.6rem 0.75rem;
-  background: rgba(102, 126, 234, 0.15);
+  background: rgba(31, 107, 63, 0.15);
   font-size: 0.75rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--text-secondary);
   text-align: center;
 }
 
@@ -975,35 +981,35 @@
   grid-template-columns: 1fr 1fr 1fr 1fr 0.7fr;
   gap: 0;
   padding: 0.55rem 0.75rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid rgba(23, 33, 27, 0.13);
   font-size: 0.8rem;
   text-align: center;
 }
 
 .shotlog-club-stats-row:hover {
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(23, 33, 27, 0.02);
 }
 
 .shotlog-club-stats-name {
   font-weight: 700;
-  color: white;
+  color: var(--text-primary);
 }
 
 .shotlog-club-stats-avg {
-  color: #00e5ff;
+  color: var(--primary-color);
   font-weight: 700;
 }
 
 .shotlog-club-stats-max {
-  color: #4ecdc4;
+  color: var(--primary-color);
 }
 
 .shotlog-club-stats-min {
-  color: #f39c12;
+  color: #8f4e00;
 }
 
 .shotlog-club-stats-count {
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--text-secondary);
 }
 
 
@@ -1050,10 +1056,10 @@
 .shotlog-memo-input {
   width: 100%;
   padding: 0.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(23, 33, 27, 0.28);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.06);
-  color: white;
+  background: rgba(23, 33, 27, 0.05);
+  color: var(--text-primary);
   font: inherit;
   font-size: 16px;
 }

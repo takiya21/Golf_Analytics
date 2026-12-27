@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { formatDateLabel, toLocalDateString } from '../src/utils/date';
-import { shotDistanceYards } from '../src/utils/geo';
+import { calcBearing, calcDistanceMeters, offsetPosition, shotDistanceYards, zoomToFit } from '../src/utils/geo';
+import { scoreMark, toCardRows } from '../src/utils/scoreCard';
 import { parseCount } from '../src/utils/number';
 import { analyzeClubs, analyzePositions, analyzeResults, withDistances } from '../src/utils/shotStats';
 import { COURSE } from '../src/data/course';
@@ -55,5 +56,43 @@ describe('コースデータ', () => {
       const tooLong = shotDistanceYards({ pos: c.tee }, { pos: c.green }) > yardage * 1.1;
       expect(!!c.needsReview, `Hole ${n}`).toBe(tooLong);
     });
+  });
+});
+
+describe('地図の表示範囲', () => {
+  it('距離が2倍になると、ズームが1段下がる', () => {
+    expect(zoomToFit(200, 34.88, 400) - zoomToFit(400, 34.88, 400)).toBeCloseTo(1);
+  });
+  it('ズーム17で400pxに収まる距離は、緯度35度付近で約392m', () => {
+    expect(zoomToFit(392, 34.88, 400)).toBeCloseTo(17, 1);
+  });
+  it('高さが足りなくても有限の値を返す', () => {
+    expect(Number.isFinite(zoomToFit(calcDistanceMeters(34.88, 137.67, 34.89, 137.67), 34.88, -20))).toBe(true);
+  });
+});
+
+describe('地図の中心をずらす', () => {
+  it('指定した向きと距離だけ動く', () => {
+    const from = { lat: 34.88, lng: 137.67 };
+    const to = offsetPosition(from, 200, 300, 0);
+    expect(calcDistanceMeters(from.lat, from.lng, to.lat, to.lng)).toBeCloseTo(300, 0);
+    expect(calcBearing(from.lat, from.lng, to.lat, to.lng)).toBeCloseTo(200, 0);
+  });
+  it('right は進む向きの右手になる', () => {
+    const from = { lat: 34.88, lng: 137.67 };
+    const to = offsetPosition(from, 0, 0, 100);
+    expect(calcBearing(from.lat, from.lng, to.lat, to.lng)).toBeCloseTo(90, 0);
+  });
+});
+
+describe('スコアカード', () => {
+  it('Par との差で印が決まる', () => {
+    expect([2, 3, 4, 5, 6, 7].map((s) => scoreMark(s, 4))).toEqual(['eagle', 'birdie', null, 'bogey', 'double', null]);
+    expect(scoreMark(null, 4)).toBe(null);
+  });
+  it('未入力のホールがある段は合計を出さない', () => {
+    const holes = Object.fromEntries(COURSE.holes.slice(0, 10).map((h) => [h.hole_number, { score: h.par }]));
+    const [out, inn] = toCardRows(COURSE.holes, holes);
+    expect([out.score, out.par, inn.score, inn.par]).toEqual([36, 36, null, 36]);
   });
 });

@@ -2,24 +2,59 @@
   width: 100%;
 }
 
+/* 写真の下側を暗くして、文字を読みやすくする */
 .dashboard-header {
-  background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  height: 290px;
+  margin-bottom: 1.25rem;
+  padding: 1.25rem;
+  background-position: center 60%;
+  background-size: cover;
   color: white;
-  padding: 3rem 2rem;
-  text-align: center;
-  border-radius: 8px;
-  margin-bottom: 2rem;
 }
 
-.dashboard-header h1 {
-  font-size: 2.5rem;
-  margin-bottom: 0.5rem;
+.dashboard-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(13, 31, 20, 0) 35%, rgba(13, 31, 20, 0.82));
 }
 
-.dashboard-header p {
-  font-size: 1.1rem;
-  opacity: 0.9;
+.dashboard-header > * { position: relative; }
+
+.dashboard-header h1 { font-size: 1.55rem; line-height: 1.3; }
+
+.home-record-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60px;
+  border-radius: 30px;
+  background: var(--record-color);
+  box-shadow: 0 6px 18px rgba(8, 20, 12, 0.45);
+  color: white;
+  font-size: 1.2rem;
+  font-weight: bold;
+  text-decoration: none;
 }
+
+/* 紙のスコアカード */
+.last-round {
+  padding: 1rem 0.75rem 0.5rem;
+  border-radius: 3px;
+  background: #fdfdfa;
+  box-shadow: 0 1px 2px rgba(20, 30, 22, 0.35), 0 12px 24px rgba(20, 30, 22, 0.22);
+}
+
+.last-round-head { display: flex; align-items: center; justify-content: space-between; padding: 0 0.25rem 0.6rem; }
+.last-round h2 { font-size: 1.2rem; }
+.last-round p { font-size: 0.9rem; color: var(--text-secondary); }
+.last-round-head strong { color: #2b3138; font-family: var(--font-pencil); font-size: 2.8rem; line-height: 1; }
+.last-round .link-more { display: flex; align-items: center; justify-content: center; min-height: 48px; }
 
 .dashboard-container {
   display: grid;
@@ -45,11 +80,9 @@
 }
 
 .stat-card {
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
-  padding: 1.5rem;
-  border-radius: 8px;
+  padding: 0.9rem 0.5rem;
+  border-top: 1px solid var(--border-color);
   text-align: center;
-  border-left: 4px solid var(--primary-color);
 }
 
 .stat-label {
@@ -59,9 +92,11 @@
 }
 
 .stat-value {
-  font-size: 2rem;
-  font-weight: bold;
-  color: var(--primary-color);
+  font-family: var(--font-number);
+  font-size: 2.3rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--text-primary);
 }
 
 .action-area {
@@ -202,9 +237,14 @@
 }
 
 @media (max-width: 768px) {
-  .dashboard-header h1 {
-    font-size: 2rem;
-  }
+  .dashboard-header { margin: -1rem -1rem 1.25rem; }
+
+  .dashboard-container { gap: 1.25rem; }
+
+  .stats-summary,
+  .score-trend-section,
+  .recent-rounds,
+  .action-area { padding: 1.25rem 1rem; }
 
   .stats-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -213,4 +253,9 @@
   .action-area .button-group {
     grid-template-columns: 1fr;
   }
+}
+
+@media (min-width: 769px) {
+  .dashboard-header { height: 380px; background-position: center 38%; }
+  .home-record-btn { width: 420px; max-width: 100%; }
 }

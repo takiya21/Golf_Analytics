@@ -11,7 +11,7 @@ const ScoreDistributionChart = ({ stats }) => {
 
   return (
     <section className="score-distribution-section">
-      <h2>📊 スコア分布</h2>
+      <h2>スコア分布</h2>
       <div className="chart-container pie-chart-container">
         <ResponsiveContainer width="100%" height={300}>
           <PieChart>

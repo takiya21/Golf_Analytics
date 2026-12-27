@@ -52,7 +52,7 @@ const ShotAnalysis = ({ shotLogByDate }) => {
     return (
       <div className="shot-analysis">
         <div className="shot-analysis-empty">
-          <p>📊 ショットログデータがありません</p>
+          <p>ショットログデータがありません</p>
           <p className="shot-analysis-empty-hint">
             コースマップタブでショットを記録すると、ここで分析結果を確認できます
           </p>
@@ -66,7 +66,7 @@ const ShotAnalysis = ({ shotLogByDate }) => {
       {/* ── スコアサマリー ── */}
       {scoreSummary && (
         <section className="shot-analysis-section">
-          <h3 className="shot-analysis-title">🏆 スコアサマリー</h3>
+          <h3 className="shot-analysis-title">スコアサマリー</h3>
           <div className="shot-analysis-summary-grid">
             <div className="shot-analysis-summary-card">
               <span className="summary-card-value">{scoreSummary.rounds}</span>
@@ -89,23 +89,23 @@ const ShotAnalysis = ({ shotLogByDate }) => {
           {/* スコア推移（複数ラウンド時） */}
           {scoreByDate.length > 1 && (
             <div className="shot-analysis-chart-container">
-              <h4>📈 スコア推移</h4>
+              <h4>スコア推移</h4>
               <ResponsiveContainer width="100%" height={200}>
                 <BarChart data={scoreByDate.map(s => ({
                   date: s.date.slice(5), // MM-DD
                   スコア: s.shotCount,
                   パット: s.puttCount,
                 }))}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                  <XAxis dataKey="date" tick={{ fill: 'rgba(255,255,255,0.7)', fontSize: 11 }} />
-                  <YAxis tick={{ fill: 'rgba(255,255,255,0.7)', fontSize: 11 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#d5dcd4" />
+                  <XAxis dataKey="date" tick={{ fill: '#3d4f43', fontSize: 11 }} />
+                  <YAxis tick={{ fill: '#3d4f43', fontSize: 11 }} />
                   <Tooltip
-                    contentStyle={{ background: '#1a1a2e', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 8 }}
-                    labelStyle={{ color: 'rgba(255,255,255,0.8)' }}
+                    contentStyle={{ background: '#ffffff', border: '1px solid #c5cec4', borderRadius: 8 }}
+                    labelStyle={{ color: '#3d4f43' }}
                   />
-                  <Bar dataKey="スコア" fill="#667eea" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="スコア" fill="#1f6b3f" radius={[4, 4, 0, 0]} />
                   <Bar dataKey="パット" fill="#4ecdc4" radius={[4, 4, 0, 0]} />
-                  <Legend wrapperStyle={{ color: 'rgba(255,255,255,0.7)', fontSize: 12 }} />
+                  <Legend wrapperStyle={{ color: '#3d4f43', fontSize: 12 }} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -116,7 +116,7 @@ const ShotAnalysis = ({ shotLogByDate }) => {
       {/* ── クラブ別分析 ── */}
       {clubAnalysis.length > 0 && (
         <section className="shot-analysis-section">
-          <h3 className="shot-analysis-title">🏌️ クラブ別分析</h3>
+          <h3 className="shot-analysis-title">クラブ別分析</h3>
           <div className="shot-analysis-table">
             <div className="shot-analysis-table-header shot-analysis-table-7col">
               <span>クラブ</span>
@@ -143,18 +143,18 @@ const ShotAnalysis = ({ shotLogByDate }) => {
           {/* クラブ別飛距離チャート */}
           {clubAnalysis.filter(c => c.avg > 0).length > 0 && (
             <div className="shot-analysis-chart-container">
-              <h4>📊 クラブ別平均飛距離</h4>
+              <h4>クラブ別平均飛距離</h4>
               <ResponsiveContainer width="100%" height={Math.max(200, clubAnalysis.filter(c => c.avg > 0).length * 36)}>
                 <BarChart
                   data={clubAnalysis.filter(c => c.avg > 0)}
                   layout="vertical"
                   margin={{ left: 10, right: 20, top: 5, bottom: 5 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                  <XAxis type="number" tick={{ fill: 'rgba(255,255,255,0.7)', fontSize: 11 }} unit="yd" />
-                  <YAxis type="category" dataKey="club" tick={{ fill: 'rgba(255,255,255,0.9)', fontSize: 12 }} width={40} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#d5dcd4" />
+                  <XAxis type="number" tick={{ fill: '#3d4f43', fontSize: 11 }} unit="yd" />
+                  <YAxis type="category" dataKey="club" tick={{ fill: '#3d4f43', fontSize: 12 }} width={40} />
                   <Tooltip
-                    contentStyle={{ background: '#1a1a2e', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 8 }}
+                    contentStyle={{ background: '#ffffff', border: '1px solid #c5cec4', borderRadius: 8 }}
                     formatter={(value) => [`${value} yd`, '平均飛距離']}
                   />
                   <Bar dataKey="avg" radius={[0, 4, 4, 0]}>
@@ -172,12 +172,11 @@ const ShotAnalysis = ({ shotLogByDate }) => {
       {/* ── 地点状況別分析 ── */}
       {positionAnalysis.length > 0 && (
         <section className="shot-analysis-section">
-          <h3 className="shot-analysis-title">📍 地点状況別分析</h3>
+          <h3 className="shot-analysis-title">地点状況別分析</h3>
           <div className="shot-analysis-cards">
             {positionAnalysis.map((item, i) => (
               <div key={item.position} className="shot-analysis-card">
                 <div className="shot-analysis-card-header">
-                  <span className="shot-analysis-card-icon">{item.icon}</span>
                   <span className="shot-analysis-card-title">{item.label}</span>
                   <span className="shot-analysis-card-count">{item.count}回</span>
                 </div>
@@ -186,19 +185,19 @@ const ShotAnalysis = ({ shotLogByDate }) => {
                     className="shot-analysis-card-bar-fill"
                     style={{
                       width: `${item.goodRate}%`,
-                      background: `linear-gradient(90deg, #4ecdc4, #667eea)`,
+                      background: '#1f6b3f',
                     }}
                   />
                 </div>
                 <div className="shot-analysis-card-footer">
-                  <span>👍 Good: {item.goodRate}%</span>
+                  <span>Good: {item.goodRate}%</span>
                   {Object.entries(item.results).filter(([k]) => k !== 'good' && k !== 'cup_in').length > 0 && (
                     <span className="shot-analysis-card-results">
                       {Object.entries(item.results)
                         .filter(([k]) => k !== 'good' && k !== 'cup_in')
                         .map(([k, v]) => {
                           const info = SHOT_RESULTS[k];
-                          return info ? `${info.icon}${v}` : '';
+                          return info ? `${info.short}${v}` : '';
                         })
                         .join(' ')}
                     </span>
@@ -214,7 +213,7 @@ const ShotAnalysis = ({ shotLogByDate }) => {
             <ResponsiveContainer width="100%" height={220}>
               <PieChart>
                 <Pie
-                  data={positionAnalysis.map(p => ({ name: `${p.icon} ${p.label}`, value: p.count }))}
+                  data={positionAnalysis.map(p => ({ name: `${p.label}`, value: p.count }))}
                   dataKey="value"
                   cx="50%"
                   cy="50%"
@@ -227,7 +226,7 @@ const ShotAnalysis = ({ shotLogByDate }) => {
                   ))}
                 </Pie>
                 <Tooltip
-                  contentStyle={{ background: '#1a1a2e', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 8 }}
+                  contentStyle={{ background: '#ffffff', border: '1px solid #c5cec4', borderRadius: 8 }}
                 />
               </PieChart>
             </ResponsiveContainer>
@@ -238,7 +237,7 @@ const ShotAnalysis = ({ shotLogByDate }) => {
       {/* ── 傾斜別分析 ── */}
       {slopeAnalysis.length > 0 && (
         <section className="shot-analysis-section">
-          <h3 className="shot-analysis-title">⛰️ 傾斜別分析</h3>
+          <h3 className="shot-analysis-title">傾斜別分析</h3>
           <div className="shot-analysis-table">
             <div className="shot-analysis-table-header">
               <span>傾斜</span>
@@ -248,7 +247,7 @@ const ShotAnalysis = ({ shotLogByDate }) => {
             </div>
             {slopeAnalysis.map((item) => (
               <div key={item.slope} className="shot-analysis-table-row">
-                <span className="shot-analysis-slope-name">{item.icon} {item.label}</span>
+                <span className="shot-analysis-slope-name">{item.label}</span>
                 <span>{item.count}回</span>
                 <span className="shot-analysis-good">{item.goodRate}%</span>
                 <span className="shot-analysis-miss">{item.missRate}%</span>
@@ -261,7 +260,7 @@ const ShotAnalysis = ({ shotLogByDate }) => {
             {slopeAnalysis.map((item) => (
               <div key={item.slope} className="shot-analysis-slope-detail-card">
                 <div className="shot-analysis-slope-detail-head">
-                  <span className="shot-analysis-slope-detail-title">{item.icon} {item.label}</span>
+                  <span className="shot-analysis-slope-detail-title">{item.label}</span>
                   <span className="shot-analysis-slope-detail-count">{item.count}回</span>
                 </div>
                 <div className="shot-analysis-slope-stacked-bar">
@@ -271,7 +270,7 @@ const ShotAnalysis = ({ shotLogByDate }) => {
                         key={rb.result}
                         className="shot-analysis-slope-stacked-segment"
                         style={{ width: `${rb.rate}%`, backgroundColor: rb.color }}
-                        title={`${rb.icon} ${rb.label}: ${rb.rate}%`}
+                        title={`${rb.label}: ${rb.rate}%`}
                       />
                     )
                   ))}
@@ -279,7 +278,7 @@ const ShotAnalysis = ({ shotLogByDate }) => {
                 <div className="shot-analysis-slope-detail-results">
                   {item.resultBreakdown.map((rb) => (
                     <span key={rb.result} className="shot-analysis-slope-result-tag" style={{ borderColor: rb.color }}>
-                      {rb.icon} {rb.label} <strong>{rb.rate}%</strong> ({rb.count})
+                      {rb.label} <strong>{rb.rate}%</strong> ({rb.count})
                     </span>
                   ))}
                 </div>
@@ -293,18 +292,18 @@ const ShotAnalysis = ({ shotLogByDate }) => {
             <ResponsiveContainer width="100%" height={Math.max(180, slopeAnalysis.length * 44)}>
               <BarChart
                 data={slopeAnalysis.map(s => {
-                  const row = { name: `${s.icon}${s.label}` };
+                  const row = { name: `${s.label}` };
                   s.resultBreakdown.forEach(rb => { row[rb.label] = rb.rate; });
                   return row;
                 })}
                 layout="vertical"
                 margin={{ left: 10, right: 20, top: 5, bottom: 5 }}
               >
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                <XAxis type="number" tick={{ fill: 'rgba(255,255,255,0.7)', fontSize: 11 }} unit="%" domain={[0, 100]} />
-                <YAxis type="category" dataKey="name" tick={{ fill: 'rgba(255,255,255,0.9)', fontSize: 11 }} width={75} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#d5dcd4" />
+                <XAxis type="number" tick={{ fill: '#3d4f43', fontSize: 11 }} unit="%" domain={[0, 100]} />
+                <YAxis type="category" dataKey="name" tick={{ fill: '#3d4f43', fontSize: 11 }} width={75} />
                 <Tooltip
-                  contentStyle={{ background: '#1a1a2e', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 8 }}
+                  contentStyle={{ background: '#ffffff', border: '1px solid #c5cec4', borderRadius: 8 }}
                   formatter={(v) => [`${v}%`]}
                 />
                 {(() => {
@@ -316,7 +315,7 @@ const ShotAnalysis = ({ shotLogByDate }) => {
                     return <Bar key={key} dataKey={key} stackId="a" fill={entry ? entry.color : '#999'} />;
                   });
                 })()}
-                <Legend wrapperStyle={{ color: 'rgba(255,255,255,0.7)', fontSize: 11 }} />
+                <Legend wrapperStyle={{ color: '#3d4f43', fontSize: 11 }} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -326,7 +325,7 @@ const ShotAnalysis = ({ shotLogByDate }) => {
       {/* ── ショット結果分析 ── */}
       {resultAnalysis.length > 0 && (
         <section className="shot-analysis-section">
-          <h3 className="shot-analysis-title">🎯 ショット結果分析</h3>
+          <h3 className="shot-analysis-title">ショット結果分析</h3>
           <div className="shot-analysis-result-grid">
             {resultAnalysis.map((item) => (
               <div key={item.result} className="shot-analysis-result-card" style={{ borderColor: item.color }}>
@@ -362,7 +361,7 @@ const ShotAnalysis = ({ shotLogByDate }) => {
                   ))}
                 </Pie>
                 <Tooltip
-                  contentStyle={{ background: '#1a1a2e', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 8 }}
+                  contentStyle={{ background: '#ffffff', border: '1px solid #c5cec4', borderRadius: 8 }}
                 />
               </PieChart>
             </ResponsiveContainer>

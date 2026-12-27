@@ -20,16 +20,28 @@ import '../styles/roundMemo.css';
 const LOW_ACCURACY_M = 20;
 const noop = () => {};
 const newId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+// 重ねて表示するホール番号・目安・残り距離を避けて、ホール全体を収める
+const MAP_PADDING = { top: 90, bottom: 60, left: 20, right: 0 };
 const formatTime = (iso) => new Date(iso).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
 
 /** 位置からグリーン中央までの直線距離（ヤード）。位置が無ければ null */
 const yardsToGreen = (holeNumber, pos) => shotDistanceYards({ pos }, { pos: HOLE_COORDINATES[holeNumber]?.green });
 
 const positionText = (shot) => {
-  if (!shot.pos) return '📍 位置なし';
-  if (shot.accuracy == null) return '📍 位置あり';
-  return `📍 誤差 約${shot.accuracy}m${shot.accuracy > LOW_ACCURACY_M ? ' ⚠️' : ''}`;
+  if (!shot.pos) return '位置なし';
+  if (shot.accuracy == null) return '位置あり';
+  return `誤差 約${shot.accuracy}m${shot.accuracy > LOW_ACCURACY_M ? '（ずれ大）' : ''}`;
 };
+
+const MicIcon = () => (
+  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+    <rect x="9" y="3" width="6" height="11" rx="3" />
+    <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+  </svg>
+);
+const StopIcon = () => (
+  <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="3" fill="currentColor" /></svg>
+);
 
 /** 話す項目の目安。shot を渡すと、触れた項目に ✓ を付ける */
 const MemoChecklist = ({ shot }) => {
@@ -47,7 +59,7 @@ const MemoChecklist = ({ shot }) => {
 };
 
 /** 1ホール分の記録。ホールを変えると作り直される */
-const HoleMemo = ({ hole, fix, capture }) => {
+const HoleMemo = ({ hole, fix, gpsError, capture }) => {
   const holeNumber = hole.hole_number;
   const { isLoaded, loadError, hasValidKey } = useContext(GoogleMapsContext);
   const {
@@ -89,22 +101,47 @@ const HoleMemo = ({ hole, fix, capture }) => {
     if (canSpeak) listen(id, '');
   };
 
+  const remaining = yardsToGreen(holeNumber, fix?.pos);
+  const listRef = useRef(null);
   const live = editing && shots[editing.index];
   const listeningShot = listeningId && shots.find((s) => s.id === listeningId);
 
   return (
     <>
-      {isLoaded ? (
-        <CourseMap holeNumber={holeNumber} yardage={hole.yardage} shots={shots} currentPos={fix?.pos} />
-      ) : (
-        <p className="memo-map-fallback">
-          {hasValidKey && !loadError ? '地図を読み込み中…' : '地図を表示できません。記録はこのまま使えます。'}
-        </p>
-      )}
+      <div className="memo-stage">
+        {isLoaded ? (
+          <CourseMap
+            holeNumber={holeNumber}
+            yardage={hole.yardage}
+            shots={shots}
+            currentPos={fix?.pos}
+            padding={MAP_PADDING}
+            showControls={false}
+          />
+        ) : (
+          <p className="memo-map-fallback">
+            {hasValidKey && !loadError ? '地図を読み込み中…' : '地図を表示できません。記録はこのまま使えます。'}
+          </p>
+        )}
+        <MemoChecklist shot={listeningShot} />
+        <div className="memo-status">
+          {remaining !== null && (
+            <p className="memo-remaining"><span>グリーンまで</span><strong>{remaining}</strong> yd</p>
+          )}
+          <p className={gpsError ? 'memo-error' : ''}>
+            {gpsError || (fix ? `位置の誤差 約${fix.accuracy ?? '?'}m` : '現在地を探しています…')}
+          </p>
+          {shots.length > 0 && (
+            <button type="button" onClick={() => listRef.current?.scrollIntoView({ block: 'start' })}>
+              記録した{shots.length}打を見る
+            </button>
+          )}
+        </div>
+      </div>
 
-      <div className="memo-list-area">
+      <div className="memo-list-area" ref={listRef}>
         {HOLE_COORDINATES[holeNumber]?.needsReview && (
-          <p className="memo-hint">⚠️ このホールは登録座標がヤード表示と合わないため、残り距離は目安です</p>
+          <p className="memo-hint">このホールは登録座標がヤード表示と合わないため、残り距離は目安です</p>
         )}
         {shots.length === 0 && <p className="memo-empty">今日の記録はまだありません</p>}
         <ol className="memo-list">
@@ -138,18 +175,18 @@ const HoleMemo = ({ hole, fix, capture }) => {
                 )}
                 <div className="memo-item-actions">
                   {shot.id && canSpeak && (
-                    <button type="button" disabled={Boolean(listeningId)} onClick={() => listen(shot.id, shot.memo)}>🎤 続けて話す</button>
+                    <button type="button" disabled={Boolean(listeningId)} onClick={() => listen(shot.id, shot.memo)}>続けて話す</button>
                   )}
                   {shot.id && !shot.pos && (
-                    <button type="button" onClick={() => attachPosition(shot.id)}>📍 今の位置を付ける</button>
+                    <button type="button" onClick={() => attachPosition(shot.id)}>今の位置を付ける</button>
                   )}
-                  <button type="button" disabled={Boolean(listeningId)} onClick={() => setEditing({ index, shot })}>✏️ 詳細</button>
+                  <button type="button" disabled={Boolean(listeningId)} onClick={() => setEditing({ index, shot })}>詳細</button>
                   <button
                     type="button"
                     disabled={Boolean(listeningId)}
                     onClick={() => window.confirm(`${shot.number}打目を削除しますか？`) && handleDeleteShot(index)}
                   >
-                    🗑 削除
+                    削除
                   </button>
                 </div>
               </li>
@@ -157,7 +194,7 @@ const HoleMemo = ({ hole, fix, capture }) => {
           })}
         </ol>
         {shots.some((s) => !s.club) && (
-          <p className="memo-hint">クラブが未入力のショットがある間は、このホールはスコアに反映されません。「✏️ 詳細」で後から入力できます。</p>
+          <p className="memo-hint">クラブが未入力のショットがある間は、このホールはスコアに反映されません。「詳細」で後から入力できます。</p>
         )}
         <p className="memo-hint">
           {!canSpeak && <>このブラウザは音声認識に対応していません。記録した後、メモ欄でキーボードのマイクを使ってください。<br /></>}
@@ -175,13 +212,13 @@ const HoleMemo = ({ hole, fix, capture }) => {
         {listeningShot && (
           <p className="memo-live" aria-live="polite">{listeningShot.memo || '話してください…（黙っても続きます）'}</p>
         )}
-        <MemoChecklist shot={listeningShot} />
         <button
           type="button"
           className={`memo-record-btn ${listeningId ? 'is-listening' : ''}`}
           onClick={listeningId ? () => speechRef.current?.stop() : record}
         >
-          {listeningId ? '⏹ 話し終わったら押す' : `${canSpeak ? '🎤' : '📍'} ${shots.length + 1}打目を記録`}
+          {listeningId ? <StopIcon /> : canSpeak && <MicIcon />}
+          {listeningId ? '話し終わる' : `${shots.length + 1}打目を記録`}
         </button>
       </div>
 
@@ -206,7 +243,9 @@ const RoundMemo = () => {
   const [defaultHole] = useState(() => findLastRecordedHole(toLocalDateString()) || 1);
   const hole = getHole(holeId) || getHole(defaultHole);
   const number = hole.hole_number;
-  const remaining = yardsToGreen(number, fix?.pos);
+  // 前の画面のスクロール位置が残ると地図の上側が隠れるので、先頭から表示する
+  // 新しい Chrome の scrollTo は Promise を返すので、effect の戻り値にしない
+  useEffect(() => { window.scrollTo(0, 0); }, []);
   const goTo = useCallback((n) => navigate(`/memo/${n}`, { replace: true }), [navigate]);
 
   return (
@@ -222,12 +261,7 @@ const RoundMemo = () => {
         </select>
         <button type="button" aria-label="次のホール" disabled={number === COURSE.holes.length} onClick={() => goTo(number + 1)}>→</button>
       </div>
-      <p className={`memo-gps ${error ? 'memo-error' : ''}`}>
-        {remaining !== null && <strong>残り {remaining} yd</strong>}
-        {error || (fix ? `📍 誤差 約${fix.accuracy ?? '?'}m` : '📍 現在地を探しています…')}
-      </p>
-
-      <HoleMemo key={number} hole={hole} fix={fix} capture={capture} />
+      <HoleMemo key={number} hole={hole} fix={fix} gpsError={error} capture={capture} />
     </div>
   );
 };

@@ -73,7 +73,7 @@ const Rounds = () => {
   // 別のラウンドに移ったら編集を終える（前のラウンドの内容で上書きしないため）
   useEffect(() => cancelEditing(), [roundId, cancelEditing]);
 
-  // 一覧の ✏️ から来たときは編集モードで開く
+  // 一覧の「編集」から来たときは編集モードで開く
   useEffect(() => {
     if (!selectedRound || !location.state?.edit) return;
     startEditing();
@@ -172,16 +172,16 @@ const Rounds = () => {
             ) : (
               <>
                 <h1>{selectedRound.course_name || 'Unknown Course'}</h1>
-                <p>📅 {selectedRound.play_date} ｜ スコア: {selectedRound.totalScore} ｜ パット: {selectedRound.totalPutts}</p>
+                <p>{selectedRound.play_date} ｜ スコア: {selectedRound.totalScore} ｜ パット: {selectedRound.totalPutts}</p>
               </>
             )}
           </div>
 
           <div className="scores-section">
             <div className="scores-section-header">
-              <h2>⛳ ホール別スコア</h2>
+              <h2>ホール別スコア</h2>
               {!isEditing && (
-                <button className="btn-edit" onClick={startEditing}>✏️ スコアを編集</button>
+                <button className="btn-edit" onClick={startEditing}>スコアを編集</button>
               )}
             </div>
             <div className="scores-table-wrapper">
@@ -304,13 +304,13 @@ const Rounds = () => {
           <div className="actions-section">
             {isEditing ? (
               <>
-                <button className="btn-save" onClick={saveEditing}>💾 保存する</button>
+                <button className="btn-save" onClick={saveEditing}>保存する</button>
                 <button className="btn-cancel" onClick={cancelEditing}>キャンセル</button>
               </>
             ) : (
               <>
-                <button className="btn-edit" onClick={startEditing}>✏️ スコアを編集</button>
-                <button className="btn-danger" onClick={() => handleDelete(selectedRound.id)}>🗑 このラウンドを削除</button>
+                <button className="btn-edit" onClick={startEditing}>スコアを編集</button>
+                <button className="btn-danger" onClick={() => handleDelete(selectedRound.id)}>このラウンドを削除</button>
               </>
             )}
           </div>
@@ -322,7 +322,7 @@ const Rounds = () => {
   // 一覧ビュー
   return (
     <div className="rounds-page">
-      <h1>📅 ラウンド履歴</h1>
+      <h1>ラウンド履歴</h1>
       {roundStats.length > 0 ? (
         <div className="rounds-list">
           {roundStats.map(round => (
@@ -347,12 +347,12 @@ const Rounds = () => {
                   className="btn-card-edit"
                   title="編集"
                   onClick={(e) => { e.stopPropagation(); navigate(`/rounds/${round.id}`, { state: { edit: true } }); }}
-                >✏️</button>
+                >編集</button>
                 <button
                   className="btn-card-delete"
                   title="削除"
                   onClick={(e) => handleDelete(round.id, e)}
-                >🗑</button>
+                >削除</button>
               </div>
             </div>
           ))}
@@ -362,7 +362,7 @@ const Rounds = () => {
           <p>ラウンドデータがありません</p>
           <p>スコアを登録して、ラウンド履歴を管理しましょう</p>
           <button onClick={() => navigate('/manual-score')} className="btn btn-primary" style={{ marginTop: '1rem' }}>
-            ✍️ スコアを登録する
+            スコアを登録する
           </button>
         </div>
       )}

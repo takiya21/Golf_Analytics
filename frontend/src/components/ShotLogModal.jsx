@@ -102,13 +102,12 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
       <div className="shotlog-modal-content" onClick={(e) => e.stopPropagation()}>
         {/* ヘッダー */}
         <div className={`shotlog-modal-header ${isEditMode ? 'shotlog-modal-header-edit' : ''}`}>
-          <h3>{isEditMode ? '✏️' : '⛳'} ショット #{shotNumber} {isEditMode ? '編集' : '記録'}</h3>
+          <h3>ショット #{shotNumber} {isEditMode ? '編集' : '記録'}</h3>
           <button className="shotlog-modal-close" onClick={handleCancel} aria-label="閉じる">✕</button>
         </div>
 
         {/* 位置情報 */}
         <div className="shotlog-modal-position">
-          <span className="shotlog-pos-icon">📍</span>
           <span className="shotlog-pos-text">
             {position ? `${position.lat.toFixed(6)}, ${position.lng.toFixed(6)}` : '位置不明'}
           </span>
@@ -116,7 +115,7 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
 
         {/* メモ */}
         <div className="shotlog-modal-section">
-          <label className="shotlog-modal-label" htmlFor="shotlog-memo">📝 メモ</label>
+          <label className="shotlog-modal-label" htmlFor="shotlog-memo">メモ</label>
           <textarea
             id="shotlog-memo"
             className="shotlog-memo-input"
@@ -128,7 +127,7 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
 
         {/* クラブ選択 */}
         <div className="shotlog-modal-section">
-          <label className="shotlog-modal-label">🏌️ 使用クラブ *</label>
+          <label className="shotlog-modal-label">使用クラブ *</label>
           <div className="shotlog-club-grid">
             {CLUBS.map((c) => (
               <button
@@ -144,7 +143,7 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
 
         {/* 地点状況（単一選択） */}
         <div className="shotlog-modal-section">
-          <label className="shotlog-modal-label">📍 地点状況</label>
+          <label className="shotlog-modal-label">地点状況</label>
           <div className="shotlog-position-grid">
             {Object.entries(POSITIONS).map(([value, p]) => (
               <button
@@ -152,7 +151,6 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
                 className={`shotlog-position-btn ${positionType === value ? 'active' : ''}`}
                 onClick={() => setPositionType(value)}
               >
-                <span className="shotlog-position-icon">{p.icon}</span>
                 <span className="shotlog-position-text">{p.label}</span>
               </button>
             ))}
@@ -161,7 +159,7 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
 
         {/* 傾斜（複数選択チェックボックス） */}
         <div className="shotlog-modal-section">
-          <label className="shotlog-modal-label">⛰️ 傾斜 <span className="shotlog-label-hint">（複数選択可）</span></label>
+          <label className="shotlog-modal-label">傾斜 <span className="shotlog-label-hint">（複数選択可）</span></label>
           <div className="shotlog-slope-grid">
             {Object.entries(SLOPES).map(([value, s]) => {
               const checked = slopes.includes(value);
@@ -176,7 +174,6 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
                     onChange={() => toggleSlope(value)}
                   />
                   <span className="shotlog-slope-check-mark">{checked ? '✓' : ''}</span>
-                  <span className="shotlog-slope-icon">{s.icon}</span>
                   <span className="shotlog-slope-text">{s.label}</span>
                 </label>
               );
@@ -186,7 +183,7 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
 
         {/* ショット結果（単一選択） */}
         <div className="shotlog-modal-section">
-          <label className="shotlog-modal-label">🎯 ショット結果</label>
+          <label className="shotlog-modal-label">ショット結果</label>
           <div className="shotlog-result-grid">
             {Object.entries(SHOT_RESULTS).map(([value, r]) => (
               <button
@@ -194,7 +191,6 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
                 className={`shotlog-result-btn ${shotResult === value ? 'active' : ''} shotlog-result-${value}`}
                 onClick={() => setShotResult(shotResult === value ? '' : value)}
               >
-                <span className="shotlog-result-icon">{r.icon}</span>
                 <span className="shotlog-result-text">{r.label}{r.side && `(${r.side})`}</span>
               </button>
             ))}
@@ -208,7 +204,7 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
               className={`shotlog-btn-delete ${confirmDelete ? 'shotlog-btn-delete-confirm' : ''}`}
               onClick={handleDelete}
             >
-              {confirmDelete ? '本当に削除' : '🗑 削除'}
+              {confirmDelete ? '本当に削除' : '削除'}
             </button>
           )}
           <button className="shotlog-btn-cancel" onClick={handleCancel}>キャンセル</button>

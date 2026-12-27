@@ -102,7 +102,7 @@ const ShotAnalysisPage = () => {
   // 傾斜別 積み上げチャート用データ
   const slopeStackedData = useMemo(() => {
     return slopeAnalysis.map((s) => {
-      const row = { name: `${s.icon}${s.label}` };
+      const row = { name: `${s.label}` };
       s.resultBreakdown.forEach((rb) => { row[rb.label] = rb.rate; });
       return row;
     });
@@ -170,10 +170,9 @@ const ShotAnalysisPage = () => {
     return (
       <div className="sap-page">
         <div className="sap-header">
-          <h1 className="sap-title">📊 ショット分析</h1>
+          <h1 className="sap-title">ショット分析</h1>
         </div>
         <div className="sap-empty">
-          <div className="sap-empty-icon">🏌️</div>
           <p>ショットログデータがありません</p>
           <p className="sap-empty-hint">
             ホール詳細画面のコースマップタブでショットを記録すると、<br />
@@ -191,7 +190,7 @@ const ShotAnalysisPage = () => {
     <div className="sap-page">
       {/* ── ヘッダー ── */}
       <div className="sap-header">
-        <h1 className="sap-title">📊 ショット分析</h1>
+        <h1 className="sap-title">ショット分析</h1>
         <p className="sap-subtitle">
           全{allDates.length}ラウンド / {filteredShots.length}ショット
         </p>
@@ -203,7 +202,7 @@ const ShotAnalysisPage = () => {
           className={`sap-round-tab ${selectedRound === null ? 'active' : ''}`}
           onClick={() => setSelectedRound(null)}
         >
-          📋 全ラウンド
+          全ラウンド
         </button>
         {roundSummaries.map((rs) => (
           <button
@@ -220,7 +219,7 @@ const ShotAnalysisPage = () => {
       {/* ── 全体サマリー ── */}
       {overallSummary && (
         <section className="sap-section">
-          <h2 className="sap-section-title">🏆 サマリー</h2>
+          <h2 className="sap-section-title">サマリー</h2>
           <div className="sap-summary-grid">
             <div className="sap-summary-card">
               <span className="sap-summary-value">{overallSummary.totalShots}</span>
@@ -249,7 +248,7 @@ const ShotAnalysisPage = () => {
       {/* ── ホール別スコアカード ── */}
       {holeScoreCards.length > 0 && (
         <section className="sap-section">
-          <h2 className="sap-section-title">⛳ ホール別スコア</h2>
+          <h2 className="sap-section-title">ホール別スコア</h2>
           <div className="sap-hole-table">
             <div className="sap-hole-table-header">
               <span>Hole</span>
@@ -287,10 +286,10 @@ const ShotAnalysisPage = () => {
               <h3>ホール別 Par差</h3>
               <ResponsiveContainer width="100%" height={280}>
                 <RadarChart data={radarData}>
-                  <PolarGrid stroke="rgba(255,255,255,0.15)" />
-                  <PolarAngleAxis dataKey="hole" tick={{ fill: 'rgba(255,255,255,0.7)', fontSize: 10 }} />
-                  <PolarRadiusAxis tick={{ fill: 'rgba(255,255,255,0.5)', fontSize: 10 }} />
-                  <Radar name="スコア差" dataKey="スコア差" stroke="#667eea" fill="#667eea" fillOpacity={0.3} />
+                  <PolarGrid stroke="#d5dcd4" />
+                  <PolarAngleAxis dataKey="hole" tick={{ fill: '#3d4f43', fontSize: 10 }} />
+                  <PolarRadiusAxis tick={{ fill: '#3d4f43', fontSize: 10 }} />
+                  <Radar name="スコア差" dataKey="スコア差" stroke="#1f6b3f" fill="#1f6b3f" fillOpacity={0.3} />
                 </RadarChart>
               </ResponsiveContainer>
             </div>
@@ -301,7 +300,7 @@ const ShotAnalysisPage = () => {
       {/* ── クラブ別分析 ── */}
       {clubAnalysis.length > 0 && (
         <section className="sap-section">
-          <h2 className="sap-section-title">🏌️ クラブ別分析</h2>
+          <h2 className="sap-section-title">クラブ別分析</h2>
           <div className="sap-table">
             <div className="sap-table-header seven-col">
               <span>クラブ</span>
@@ -327,13 +326,13 @@ const ShotAnalysisPage = () => {
 
           {clubAnalysis.filter(c => c.avg > 0).length > 0 && (
             <div className="sap-chart-container">
-              <h3>📊 クラブ別平均飛距離</h3>
+              <h3>クラブ別平均飛距離</h3>
               <ResponsiveContainer width="100%" height={Math.max(200, clubAnalysis.filter(c => c.avg > 0).length * 36)}>
                 <BarChart data={clubAnalysis.filter(c => c.avg > 0)} layout="vertical" margin={{ left: 10, right: 20, top: 5, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                  <XAxis type="number" tick={{ fill: 'rgba(255,255,255,0.7)', fontSize: 11 }} unit="yd" />
-                  <YAxis type="category" dataKey="club" tick={{ fill: 'rgba(255,255,255,0.9)', fontSize: 12 }} width={40} />
-                  <Tooltip contentStyle={{ background: '#1a1a2e', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 8 }} formatter={(v) => [`${v} yd`, '平均飛距離']} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#d5dcd4" />
+                  <XAxis type="number" tick={{ fill: '#3d4f43', fontSize: 11 }} unit="yd" />
+                  <YAxis type="category" dataKey="club" tick={{ fill: '#3d4f43', fontSize: 12 }} width={40} />
+                  <Tooltip contentStyle={{ background: '#ffffff', border: '1px solid #c5cec4', borderRadius: 8 }} formatter={(v) => [`${v} yd`, '平均飛距離']} />
                   <Bar dataKey="avg" radius={[0, 4, 4, 0]}>
                     {clubAnalysis.filter(c => c.avg > 0).map((_, i) => (
                       <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
@@ -349,12 +348,11 @@ const ShotAnalysisPage = () => {
       {/* ── 地点状況別分析 ── */}
       {positionAnalysis.length > 0 && (
         <section className="sap-section">
-          <h2 className="sap-section-title">📍 地点状況別分析</h2>
+          <h2 className="sap-section-title">地点状況別分析</h2>
           <div className="sap-cards-grid">
             {positionAnalysis.map((item) => (
               <div key={item.position} className="sap-stat-card">
                 <div className="sap-stat-card-head">
-                  <span className="sap-stat-icon">{item.icon}</span>
                   <span className="sap-stat-name">{item.label}</span>
                   <span className="sap-stat-count">{item.count}回</span>
                 </div>
@@ -362,11 +360,11 @@ const ShotAnalysisPage = () => {
                   <div className="sap-stat-bar-fill" style={{ width: `${item.goodRate}%` }} />
                 </div>
                 <div className="sap-stat-footer">
-                  <span>👍 Good: {item.goodRate}%</span>
+                  <span>Good: {item.goodRate}%</span>
                   {Object.entries(item.results).filter(([k]) => k !== 'good' && k !== 'cup_in').length > 0 && (
                     <span className="sap-stat-detail">
                       {Object.entries(item.results).filter(([k]) => k !== 'good' && k !== 'cup_in')
-                        .map(([k, v]) => { const i = SHOT_RESULTS[k]; return i ? `${i.icon}${v}` : ''; }).join(' ')}
+                        .map(([k, v]) => { const i = SHOT_RESULTS[k]; return i ? `${i.short}${v}` : ''; }).join(' ')}
                     </span>
                   )}
                 </div>
@@ -378,10 +376,10 @@ const ShotAnalysisPage = () => {
             <h3>地点状況の割合</h3>
             <ResponsiveContainer width="100%" height={220}>
               <PieChart>
-                <Pie data={positionAnalysis.map(p => ({ name: `${p.icon} ${p.label}`, value: p.count }))} dataKey="value" cx="50%" cy="50%" outerRadius={80} label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`} labelLine={false}>
+                <Pie data={positionAnalysis.map(p => ({ name: `${p.label}`, value: p.count }))} dataKey="value" cx="50%" cy="50%" outerRadius={80} label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`} labelLine={false}>
                   {positionAnalysis.map((_, i) => (<Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />))}
                 </Pie>
-                <Tooltip contentStyle={{ background: '#1a1a2e', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 8 }} />
+                <Tooltip contentStyle={{ background: '#ffffff', border: '1px solid #c5cec4', borderRadius: 8 }} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -391,7 +389,7 @@ const ShotAnalysisPage = () => {
       {/* ── 傾斜別分析 ── */}
       {slopeAnalysis.length > 0 && (
         <section className="sap-section">
-          <h2 className="sap-section-title">⛰️ 傾斜別分析</h2>
+          <h2 className="sap-section-title">傾斜別分析</h2>
 
           {/* サマリーテーブル */}
           <div className="sap-table">
@@ -403,7 +401,7 @@ const ShotAnalysisPage = () => {
             </div>
             {slopeAnalysis.map((item) => (
               <div key={item.slope} className="sap-table-row four-col">
-                <span className="sap-cell-name">{item.icon} {item.label}</span>
+                <span className="sap-cell-name">{item.label}</span>
                 <span>{item.count}回</span>
                 <span className="sap-cell-good">{item.goodRate}%</span>
                 <span className="sap-cell-miss">{item.missRate}%</span>
@@ -416,7 +414,7 @@ const ShotAnalysisPage = () => {
             {slopeAnalysis.map((item) => (
               <div key={item.slope} className="sap-slope-detail-card">
                 <div className="sap-slope-detail-head">
-                  <span className="sap-slope-detail-title">{item.icon} {item.label}</span>
+                  <span className="sap-slope-detail-title">{item.label}</span>
                   <span className="sap-slope-detail-count">{item.count}回</span>
                 </div>
                 {/* 積み上げバー */}
@@ -427,7 +425,7 @@ const ShotAnalysisPage = () => {
                         key={rb.result}
                         className="sap-slope-stacked-segment"
                         style={{ width: `${rb.rate}%`, backgroundColor: rb.color }}
-                        title={`${rb.icon} ${rb.label}: ${rb.rate}%`}
+                        title={`${rb.label}: ${rb.rate}%`}
                       />
                     )
                   ))}
@@ -436,7 +434,7 @@ const ShotAnalysisPage = () => {
                 <div className="sap-slope-detail-results">
                   {item.resultBreakdown.map((rb) => (
                     <span key={rb.result} className="sap-slope-result-tag" style={{ borderColor: rb.color }}>
-                      {rb.icon} {rb.label} <strong>{rb.rate}%</strong> ({rb.count})
+                      {rb.label} <strong>{rb.rate}%</strong> ({rb.count})
                     </span>
                   ))}
                 </div>
@@ -450,15 +448,15 @@ const ShotAnalysisPage = () => {
               <h3>傾斜別ショット結果率</h3>
               <ResponsiveContainer width="100%" height={220}>
                 <BarChart data={slopeStackedData} layout="vertical" margin={{ left: 10, right: 20, top: 5, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                  <XAxis type="number" tick={{ fill: 'rgba(255,255,255,0.7)', fontSize: 11 }} unit="%" domain={[0, 100]} />
-                  <YAxis type="category" dataKey="name" tick={{ fill: 'rgba(255,255,255,0.9)', fontSize: 11 }} width={75} />
-                  <Tooltip contentStyle={{ background: '#1a1a2e', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 8 }} formatter={(v) => [`${v}%`]} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#d5dcd4" />
+                  <XAxis type="number" tick={{ fill: '#3d4f43', fontSize: 11 }} unit="%" domain={[0, 100]} />
+                  <YAxis type="category" dataKey="name" tick={{ fill: '#3d4f43', fontSize: 11 }} width={75} />
+                  <Tooltip contentStyle={{ background: '#ffffff', border: '1px solid #c5cec4', borderRadius: 8 }} formatter={(v) => [`${v}%`]} />
                   {slopeResultKeys.map((key) => {
                     const entry = Object.values(SHOT_RESULTS).find(r => r.label === key);
                     return <Bar key={key} dataKey={key} stackId="a" fill={entry ? entry.color : '#999'} />;
                   })}
-                  <Legend wrapperStyle={{ color: 'rgba(255,255,255,0.7)', fontSize: 11 }} />
+                  <Legend wrapperStyle={{ color: '#3d4f43', fontSize: 11 }} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -469,7 +467,7 @@ const ShotAnalysisPage = () => {
       {/* ── ショット結果分析 ── */}
       {resultAnalysis.length > 0 && (
         <section className="sap-section">
-          <h2 className="sap-section-title">🎯 ショット結果分析</h2>
+          <h2 className="sap-section-title">ショット結果分析</h2>
           <div className="sap-result-grid">
             {resultAnalysis.map((item) => (
               <div key={item.result} className="sap-result-card" style={{ borderLeftColor: item.color }}>
@@ -490,7 +488,7 @@ const ShotAnalysisPage = () => {
                 <Pie data={resultAnalysis} dataKey="count" cx="50%" cy="50%" outerRadius={80} label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`} labelLine={false}>
                   {resultAnalysis.map((item, i) => (<Cell key={i} fill={item.color} />))}
                 </Pie>
-                <Tooltip contentStyle={{ background: '#1a1a2e', border: '1px solid rgba(255,255,255,0.2)', borderRadius: 8 }} />
+                <Tooltip contentStyle={{ background: '#ffffff', border: '1px solid #c5cec4', borderRadius: 8 }} />
               </PieChart>
             </ResponsiveContainer>
           </div>

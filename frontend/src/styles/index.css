@@ -5,12 +5,16 @@
 }
 
 :root {
-  --primary-color: #667eea;
-  --secondary-color: #764ba2;
-  --accent-color: #f093fb;
-  --text-primary: #333;
-  --text-secondary: #666;
-  --bg-light: #f5f5f5;
+  --primary-color: #1f6b3f;
+  --secondary-color: #17402a;
+  --accent-color: #c3271b;
+  --text-primary: #17211b;
+  --text-secondary: #4a574e;
+  --bg-light: #e3e7de;
+  --bar-color: #14241a;
+  --record-color: #c3271b;
+  --font-number: 'Barlow Semi Condensed', 'Arial Narrow', sans-serif;
+  --font-pencil: 'Klee One', cursive;
   --bg-white: #ffffff;
   --border-color: #e0e0e0;
   --shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
@@ -18,52 +22,10 @@
 }
 
 body {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  font-family: 'BIZ UDPGothic', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
   color: var(--text-primary);
   background: var(--bg-light);
   line-height: 1.6;
-}
-
-/* Navbar */
-.navbar {
-  background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
-  padding: 1rem 0;
-  position: sticky;
-  top: 0;
-  z-index: 1000;
-  box-shadow: var(--shadow);
-}
-
-.nav-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 2rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.nav-logo {
-  font-size: 1.5rem;
-  font-weight: bold;
-  color: white;
-  text-decoration: none;
-}
-
-.nav-menu {
-  display: flex;
-  list-style: none;
-  gap: 2rem;
-}
-
-.nav-link {
-  color: white;
-  text-decoration: none;
-  transition: opacity 0.3s;
-}
-
-.nav-link:hover {
-  opacity: 0.8;
 }
 
 /* Main Content */
@@ -76,7 +38,7 @@ body {
 
 /* Footer */
 .footer {
-  background: #333;
+  background: var(--bar-color);
   color: white;
   text-align: center;
   padding: 2rem;
@@ -111,7 +73,7 @@ body {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+  background: var(--primary-color);
   color: white;
 }
 
@@ -165,7 +127,7 @@ input[type="number"]:focus,
 select:focus {
   outline: none;
   border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  box-shadow: 0 0 0 3px rgba(31, 107, 63, 0.1);
 }
 
 /* Grid and Layout */
@@ -194,17 +156,9 @@ select:focus {
 
 /* Responsive */
 @media (max-width: 768px) {
-  .nav-menu {
-    gap: 1rem;
-  }
-
   .main-content {
     padding: 0 1rem;
     margin: 1rem auto;
-  }
-
-  .nav-container {
-    padding: 0 1rem;
   }
 
   .button-group {
@@ -215,3 +169,6 @@ select:focus {
     width: 100%;
   }
 }
+
+/* 円グラフの項目名が端で切れないようにする */
+.recharts-pie-label-text { font-size: 0.7rem; }

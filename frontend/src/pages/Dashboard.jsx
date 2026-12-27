@@ -1,8 +1,12 @@
 import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import heroImage from '../assets/home-hero.jpg';
 import DataBackup from '../components/DataBackup';
+import ScoreCard from '../components/ScoreCard';
+import { COURSE } from '../data/course';
 import { loadRounds } from '../storage/rounds';
+import { formatDateLabel } from '../utils/date';
 import { formatPercent, summarizeHoles, summarizeRounds } from '../utils/roundStats';
 import '../styles/dashboard.css';
 
@@ -37,6 +41,8 @@ const Dashboard = () => {
     return roundStats.slice(-5).reverse();
   }, [roundStats]);
 
+  const lastRound = recentRounds[0];
+
   // カスタムラベルレンダー関数
   const renderLabel = (props) => {
     const { x, y, width, height, value } = props;
@@ -57,14 +63,35 @@ const Dashboard = () => {
 
   return (
     <div className="dashboard">
-      <header className="dashboard-header">
-        <h1>⛳ Golfys</h1>
-        <p>ゴルフスコア管理・分析ツール</p>
+      <header className="dashboard-header" style={{ backgroundImage: `url(${heroImage})` }}>
+        <h1>{COURSE.name}</h1>
+        <Link to="/memo" className="home-record-btn">ラウンドを記録する</Link>
       </header>
 
       <div className="dashboard-container">
+        <section className="last-round">
+          {lastRound ? (
+            <>
+              <div className="last-round-head">
+                <div>
+                  <h2>前回のスコアカード</h2>
+                  <p>{formatDateLabel(lastRound.play_date)}{!lastRound.isComplete && ` ${lastRound.holeCount}ホールまで`}</p>
+                </div>
+                <strong>{lastRound.totalScore}</strong>
+              </div>
+              <ScoreCard holes={lastRound.holes} />
+            </>
+          ) : (
+            <>
+              <h2>スコアカード</h2>
+              <p>スコアを登録すると、ここに前回のスコアカードが出ます。</p>
+            </>
+          )}
+          <Link to="/manual-score" className="link-more">終わったスコアを手で入力する</Link>
+        </section>
+
         <section className="stats-summary">
-          <h2>📊 基本統計</h2>
+          <h2>基本統計</h2>
           <div className="stats-grid">
             <div className="stat-card">
               <div className="stat-label">総ラウンド数</div>
@@ -100,7 +127,7 @@ const Dashboard = () => {
 
         {chartData.length > 0 && (
           <section className="score-trend-section">
-            <h2>📈 スコア推移</h2>
+            <h2>スコア推移</h2>
             <div className="chart-container">
               <ResponsiveContainer width="100%" height={350}>
                 <BarChart data={chartData}>
@@ -111,7 +138,7 @@ const Dashboard = () => {
                   />
                   <YAxis />
                   <Tooltip 
-                    cursor={{ fill: 'rgba(102, 126, 234, 0.1)' }}
+                    cursor={{ fill: 'rgba(31, 107, 63, 0.1)' }}
                     content={({ active, payload }) => {
                       if (active && payload && payload.length > 0) {
                         const data = payload[0].payload;
@@ -135,7 +162,7 @@ const Dashboard = () => {
                   />
                   <Bar 
                     dataKey="scoreRest" 
-                    fill="#667eea"
+                    fill="#1f6b3f"
                     stackId="stack1"
                     radius={[8, 8, 0, 0]}
                     label={renderLabel}
@@ -149,20 +176,10 @@ const Dashboard = () => {
           </section>
         )}
 
-        <section className="action-area">
-          <h2>🎯 アクション</h2>
-          <div className="button-group">
-            <Link to="/memo" className="btn btn-primary">🎤 ラウンド中に記録</Link>
-            <Link to="/manual-score" className="btn btn-primary">✍️ スコアを手動入力</Link>
-            <Link to="/analysis" className="btn btn-primary">📊 スコア分析</Link>
-            <Link to="/courses" className="btn btn-secondary">🏌️ コースを選択して分析</Link>
-          </div>
-        </section>
-
         <section className="recent-rounds">
           <div className="section-header-row">
-            <h2>📅 最近のラウンド</h2>
-            <Link to="/rounds" className="btn btn-secondary btn-sm">ラウンド履歴 →</Link>
+            <h2>最近のラウンド</h2>
+            <Link to="/rounds" className="btn btn-secondary btn-sm">ラウンド履歴</Link>
           </div>
           {recentRounds.length > 0 ? (
             <>
@@ -179,7 +196,7 @@ const Dashboard = () => {
                 ))}
               </div>
               {stats.totalRounds > 5 && (
-                <Link to="/rounds" className="link-more">すべてのラウンドを表示 →</Link>
+                <Link to="/rounds" className="link-more">すべてのラウンドを表示</Link>
               )}
             </>
           ) : (

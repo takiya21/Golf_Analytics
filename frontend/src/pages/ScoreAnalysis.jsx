@@ -10,7 +10,7 @@ import { loadRounds } from '../storage/rounds';
 import { formatPercent, greenResult, percent, playedHoles, summarizeHoles, summarizeRounds } from '../utils/roundStats';
 import '../styles/scoreAnalysis.css';
 
-const COLORS_PIE = ['#4ecdc4', '#ff6b6b', '#f8b500', '#667eea', '#e67e22', '#e74c3c'];
+const COLORS_PIE = ['#4ecdc4', '#ff6b6b', '#f8b500', '#1f6b3f', '#e67e22', '#e74c3c'];
 
 const ScoreAnalysis = () => {
   const navigate = useNavigate();
@@ -197,12 +197,12 @@ const ScoreAnalysis = () => {
   if (rounds.length === 0) {
     return (
       <div className="score-analysis-page">
-        <h1>📊 スコア分析</h1>
+        <h1>スコア分析</h1>
         <div className="analysis-empty">
           <p>分析データがありません。</p>
           <p>スコアを登録してから分析をご利用ください。</p>
           <button className="btn btn-primary" onClick={() => navigate('/manual-score')}>
-            ✍️ スコアを登録する
+            スコアを登録する
           </button>
         </div>
       </div>
@@ -211,11 +211,11 @@ const ScoreAnalysis = () => {
 
   return (
     <div className="score-analysis-page">
-      <h1>📊 スコア分析</h1>
+      <h1>スコア分析</h1>
 
       {/* ===== 全体サマリー ===== */}
       <section className="analysis-section">
-        <h2>🏆 全体サマリー</h2>
+        <h2>全体サマリー</h2>
         <div className="summary-grid">
           <div className="summary-card accent-green">
             <span className="summary-label">ベストスコア</span>
@@ -252,7 +252,7 @@ const ScoreAnalysis = () => {
       {/* ===== OUT / IN 比較 ===== */}
       {(overallStats.avgOut !== '-' || overallStats.avgIn !== '-') && (
         <section className="analysis-section">
-          <h2>🔄 OUT / IN 比較</h2>
+          <h2>OUT / IN 比較</h2>
           <div className="out-in-compare">
             <div className="out-in-card">
               <span className="out-in-label">OUT (1〜9H)</span>
@@ -272,7 +272,7 @@ const ScoreAnalysis = () => {
       {/* ===== スコア推移 ===== */}
       {trendData.length > 1 && (
         <section className="analysis-section">
-          <h2>📈 スコア推移</h2>
+          <h2>スコア推移</h2>
           <div className="chart-wrapper">
             <ResponsiveContainer width="100%" height={280}>
               <LineChart data={trendData}>
@@ -286,7 +286,7 @@ const ScoreAnalysis = () => {
                   }}
                 />
                 <Legend />
-                <Line type="monotone" dataKey="score" stroke="#667eea" strokeWidth={2} dot={{ r: 4 }} name="スコア" />
+                <Line type="monotone" dataKey="score" stroke="#1f6b3f" strokeWidth={2} dot={{ r: 4 }} name="スコア" />
                 <Line type="monotone" dataKey="putts" stroke="#f59e0b" strokeWidth={2} dot={{ r: 3 }} name="パット" />
               </LineChart>
             </ResponsiveContainer>
@@ -297,7 +297,7 @@ const ScoreAnalysis = () => {
       {/* ===== スコア分布 ===== */}
       {distributionData.length > 0 && (
         <section className="analysis-section">
-          <h2>🎯 スコア分布</h2>
+          <h2>スコア分布</h2>
           <div className="distribution-row">
             <div className="chart-wrapper pie-wrapper">
               <ResponsiveContainer width="100%" height={260}>
@@ -325,7 +325,7 @@ const ScoreAnalysis = () => {
               <div className="dist-row"><span className="dist-dot" style={{ background: '#4ecdc4' }} />バーディ以下: <strong>{overallStats.birdieRate}%</strong></div>
               <div className="dist-row"><span className="dist-dot" style={{ background: '#ff6b6b' }} />パー: <strong>{overallStats.parRate}%</strong></div>
               <div className="dist-row"><span className="dist-dot" style={{ background: '#f8b500' }} />ボギー: <strong>{overallStats.bogeyRate}%</strong></div>
-              <div className="dist-row"><span className="dist-dot" style={{ background: '#667eea' }} />ダブルボギー: <strong>{overallStats.doubleRate}%</strong></div>
+              <div className="dist-row"><span className="dist-dot" style={{ background: '#1f6b3f' }} />ダブルボギー: <strong>{overallStats.doubleRate}%</strong></div>
               <div className="dist-row"><span className="dist-dot" style={{ background: '#e67e22' }} />トリプルボギー: <strong>{overallStats.tripleRate}%</strong></div>
               <div className="dist-row"><span className="dist-dot" style={{ background: '#e74c3c' }} />+4以上: <strong>{overallStats.quadPlusRate}%</strong></div>
             </div>
@@ -336,7 +336,7 @@ const ScoreAnalysis = () => {
       {/* ===== パーオン率・ボギーオン率 ===== */}
       {holeOnRateData.length > 0 && overallStats && (
         <section className="analysis-section">
-          <h2>🟢 パーオン率・ボギーオン率</h2>
+          <h2>パーオン率・ボギーオン率</h2>
           <div className="on-rate-summary">
             <div className="on-rate-card par-on">
               <span className="on-rate-label">パーオン率</span>
@@ -354,7 +354,7 @@ const ScoreAnalysis = () => {
               <span className="on-rate-desc">パーオン + ボギーオン</span>
             </div>
           </div>
-          <h3 style={{ textAlign: 'center', margin: '1.5rem 0 0.5rem', color: '#555', fontSize: '1rem' }}>⛳ ホール別 パーオン率 / ボギーオン率</h3>
+          <h3 style={{ textAlign: 'center', margin: '1.5rem 0 0.5rem', color: '#555', fontSize: '1rem' }}>ホール別 パーオン率 / ボギーオン率</h3>
           <div className="chart-wrapper">
             <ResponsiveContainer width="100%" height={320}>
               <BarChart data={holeOnRateData} barGap={0}>
@@ -416,14 +416,14 @@ const ScoreAnalysis = () => {
       {/* ===== スキルレーダー ===== */}
       {radarData.length > 0 && (
         <section className="analysis-section">
-          <h2>🕸️ スキルバランス</h2>
+          <h2>スキルバランス</h2>
           <div className="chart-wrapper">
             <ResponsiveContainer width="100%" height={300}>
               <RadarChart data={radarData} cx="50%" cy="50%" outerRadius="70%">
                 <PolarGrid />
                 <PolarAngleAxis dataKey="skill" tick={{ fontSize: 12 }} />
                 <PolarRadiusAxis domain={[0, 100]} tick={false} />
-                <Radar name="スキル" dataKey="value" stroke="#667eea" fill="#667eea" fillOpacity={0.3} strokeWidth={2} />
+                <Radar name="スキル" dataKey="value" stroke="#1f6b3f" fill="#1f6b3f" fillOpacity={0.3} strokeWidth={2} />
               </RadarChart>
             </ResponsiveContainer>
           </div>
@@ -432,7 +432,7 @@ const ScoreAnalysis = () => {
 
       {/* ===== ホール別平均スコア ===== */}
       <section className="analysis-section">
-        <h2>⛳ ホール別 平均スコア vs パー</h2>
+        <h2>ホール別 平均スコア vs パー</h2>
         <div className="chart-wrapper">
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={holeAvgData}>
@@ -447,7 +447,7 @@ const ScoreAnalysis = () => {
               />
               <Legend />
               <Bar dataKey="par" fill="#c8e6c9" name="パー" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="avg" fill="#667eea" name="平均スコア" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="avg" fill="#1f6b3f" name="平均スコア" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -456,7 +456,7 @@ const ScoreAnalysis = () => {
       {/* ===== パー別平均差 ===== */}
       {parGroupData.length > 0 && (
         <section className="analysis-section">
-          <h2>📏 パー別 平均オーバー数</h2>
+          <h2>パー別 平均オーバー数</h2>
           <div className="par-group-cards">
             {parGroupData.map(pg => (
               <div key={pg.par} className={`par-group-card ${pg.avg > 1 ? 'weak' : pg.avg <= 0.3 ? 'strong' : ''}`}>
@@ -471,10 +471,10 @@ const ScoreAnalysis = () => {
 
       {/* ===== 苦手ホール / 得意ホール ===== */}
       <section className="analysis-section">
-        <h2>🔥 苦手 & 得意ホール</h2>
+        <h2>苦手 & 得意ホール</h2>
         <div className="hole-ranking-row">
           <div className="ranking-col">
-            <h3>😰 苦手ホール</h3>
+            <h3>苦手ホール</h3>
             {holeRanking.worst.map((h, i) => (
               <div key={h.holeNum} className="ranking-item worst" onClick={() => navigate(`/hole/${h.holeNum}`)}>
                 <span className="rank">#{i + 1}</span>
@@ -485,7 +485,7 @@ const ScoreAnalysis = () => {
             ))}
           </div>
           <div className="ranking-col">
-            <h3>💪 得意ホール</h3>
+            <h3>得意ホール</h3>
             {holeRanking.best.map((h, i) => (
               <div key={h.holeNum} className="ranking-item best" onClick={() => navigate(`/hole/${h.holeNum}`)}>
                 <span className="rank">#{i + 1}</span>
@@ -500,22 +500,19 @@ const ScoreAnalysis = () => {
 
       {/* ===== トラブル統計 ===== */}
       <section className="analysis-section">
-        <h2>⚠️ トラブル統計（全ラウンド合計）</h2>
+        <h2>トラブル統計（全ラウンド合計）</h2>
         <div className="trouble-cards">
           <div className="trouble-card ob">
-            <span className="trouble-icon">🚫</span>
             <span className="trouble-label">OB</span>
             <span className="trouble-value">{overallStats.totalOB}回</span>
             <span className="trouble-avg">18Hあたり {(overallStats.totalOB / (overallStats.totalHoles || 1) * 18).toFixed(1)}</span>
           </div>
           <div className="trouble-card bunker">
-            <span className="trouble-icon">🏖️</span>
             <span className="trouble-label">バンカー</span>
             <span className="trouble-value">{overallStats.totalBunker}回</span>
             <span className="trouble-avg">18Hあたり {(overallStats.totalBunker / (overallStats.totalHoles || 1) * 18).toFixed(1)}</span>
           </div>
           <div className="trouble-card penalty">
-            <span className="trouble-icon">🟡</span>
             <span className="trouble-label">ペナルティ</span>
             <span className="trouble-value">{overallStats.totalPenalty}回</span>
             <span className="trouble-avg">18Hあたり {(overallStats.totalPenalty / (overallStats.totalHoles || 1) * 18).toFixed(1)}</span>
@@ -525,8 +522,8 @@ const ScoreAnalysis = () => {
 
       {/* ===== ナビゲーション ===== */}
       <div className="analysis-nav">
-        <button className="btn btn-secondary" onClick={() => navigate('/')}>🏠 ホームへ</button>
-        <button className="btn btn-secondary" onClick={() => navigate('/courses')}>⛳ コース分析へ</button>
+        <button className="btn btn-secondary" onClick={() => navigate('/')}>ホームへ</button>
+        <button className="btn btn-secondary" onClick={() => navigate('/courses')}>コース分析へ</button>
       </div>
     </div>
   );

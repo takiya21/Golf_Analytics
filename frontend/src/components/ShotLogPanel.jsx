@@ -57,29 +57,22 @@ const ShotLogPanel = ({ shots, onDeleteShot, onClearAll, onEditShot, selectedDat
 
   // ショット種別のアイコンと色
   const shotTypeInfo = {
-    normal: { icon: '⛳', label: '通常', color: '#4ecdc4' },
-    ob: { icon: '🚫', label: 'OB', color: '#e74c3c' },
-    penalty: { icon: '⚠️', label: 'ペナ', color: '#f39c12' },
-    putt: { icon: '🏌️', label: 'パット', color: '#667eea' },
+    normal: { label: '通常', color: '#1f6b3f' },
+    ob: { label: 'OB', color: '#e74c3c' },
+    penalty: { label: 'ペナ', color: '#f39c12' },
+    putt: { label: 'パット', color: '#4a574e' },
   };
 
   // ライのアイコン（後方互換用）
-  const lieIcon = {
-    'ティー': '🔴',
-    'フェアウェイ': '🟢',
-    'ラフ': '🌿',
-    'バンカー': '⛱️',
-    'グリーン': '🏁',
-  };
 
   if (shots.length === 0) {
     return (
       <div className="shotlog-panel">
         <div className="shotlog-panel-header">
-          <h3>📋 ショットログ</h3>
+          <h3>ショットログ</h3>
         </div>
         <div className="shotlog-empty">
-          <p>📍 まだショットが記録されていません</p>
+          <p>まだショットが記録されていません</p>
           <p className="shotlog-empty-hint">
             マップ上の「現在地を記録」ボタンまたはマップをタップして地点を登録しましょう
           </p>
@@ -92,10 +85,10 @@ const ShotLogPanel = ({ shots, onDeleteShot, onClearAll, onEditShot, selectedDat
     <div className="shotlog-panel">
       {/* ヘッダー */}
       <div className="shotlog-panel-header">
-        <h3>📋 ショットログ ({shots.length}打){isMultiDate && <span className="shotlog-header-date"> - {selectedDates.length}日分</span>}</h3>
+        <h3>ショットログ ({shots.length}打){isMultiDate && <span className="shotlog-header-date"> - {selectedDates.length}日分</span>}</h3>
         {onClearAll && (
           <button className="shotlog-clear-btn" onClick={onClearAll}>
-            🗑 全消去
+            全消去
           </button>
         )}
       </div>
@@ -117,11 +110,11 @@ const ShotLogPanel = ({ shots, onDeleteShot, onClearAll, onEditShot, selectedDat
             ? POSITIONS[shot.positionType]
             : null;
           const posLabel = posInfo
-            ? `${posInfo.icon} ${posInfo.short}`
-            : (shot.lie ? `${lieIcon[shot.lie] || '📍'} ${shot.lie}` : '');
+            ? `${posInfo.short}`
+            : (shot.lie ? shot.lie : '');
           // 傾斜
           const slopeLabels = (shot.slopes && shot.slopes.length > 0)
-            ? shot.slopes.map((sv) => SLOPES[sv] || { icon: '', short: sv })
+            ? shot.slopes.map((sv) => SLOPES[sv] || { short: sv })
             : [];
           // ショット結果
           const resInfo = shot.shotResult ? SHOT_RESULTS[shot.shotResult] : null;
@@ -132,7 +125,7 @@ const ShotLogPanel = ({ shots, onDeleteShot, onClearAll, onEditShot, selectedDat
                 <div className="shotlog-date-group-header">
                   <span
                     className="shotlog-date-group-dot"
-                    style={{ backgroundColor: (dateColorMap && dateColorMap[shot._date]) || '#667eea' }}
+                    style={{ backgroundColor: (dateColorMap && dateColorMap[shot._date]) || '#1f6b3f' }}
                   />
                   <span className="shotlog-date-group-text">{shot._date}</span>
                 </div>
@@ -142,7 +135,7 @@ const ShotLogPanel = ({ shots, onDeleteShot, onClearAll, onEditShot, selectedDat
               {isMultiDate && dateColorMap && shot._date && (
                 <div
                   className="shotlog-item-date-bar"
-                  style={{ backgroundColor: dateColorMap[shot._date] || '#667eea' }}
+                  style={{ backgroundColor: dateColorMap[shot._date] || '#1f6b3f' }}
                   title={shot._date}
                 />
               )}
@@ -159,7 +152,7 @@ const ShotLogPanel = ({ shots, onDeleteShot, onClearAll, onEditShot, selectedDat
                     className="shotlog-type-badge"
                     style={{ backgroundColor: typeInfo.color }}
                   >
-                    {typeInfo.icon} {typeInfo.label}
+                    {typeInfo.label}
                   </span>
                 </div>
                 {/* 2行目: 傾斜 + ショット結果 */}
@@ -168,7 +161,7 @@ const ShotLogPanel = ({ shots, onDeleteShot, onClearAll, onEditShot, selectedDat
                     {slopeLabels.length > 0 && (
                       <span className="shotlog-slope-badges">
                         {slopeLabels.map((sl, i) => (
-                          <span key={i} className="shotlog-slope-tag">{sl.icon}{sl.short}</span>
+                          <span key={i} className="shotlog-slope-tag">{sl.short}</span>
                         ))}
                       </span>
                     )}
@@ -177,16 +170,16 @@ const ShotLogPanel = ({ shots, onDeleteShot, onClearAll, onEditShot, selectedDat
                         className="shotlog-result-tag"
                         style={{ backgroundColor: resInfo.color }}
                       >
-                        {resInfo.icon} {resInfo.short}
+                        {resInfo.short}
                       </span>
                     )}
                   </div>
                 )}
-                {shot.memo && <div className="shotlog-item-memo">📝 {shot.memo}</div>}
+                {shot.memo && <div className="shotlog-item-memo">{shot.memo}</div>}
                 {/* 3行目: 飛距離 */}
                 {shot.distance !== null && (
                   <div className="shotlog-item-distance">
-                    ➡️ <strong>{shot.distance} yd</strong>
+                    <strong>{shot.distance} yd</strong>
                   </div>
                 )}
               </div>
@@ -197,7 +190,7 @@ const ShotLogPanel = ({ shots, onDeleteShot, onClearAll, onEditShot, selectedDat
                     onClick={() => onEditShot(idx, shot)}
                     title="編集"
                   >
-                    ✏️
+                    編集
                   </button>
                 )}
                 {onDeleteShot && (
@@ -210,7 +203,7 @@ const ShotLogPanel = ({ shots, onDeleteShot, onClearAll, onEditShot, selectedDat
                     }}
                     title="削除"
                   >
-                    🗑️
+                    削除
                   </button>
                 )}
               </div>
@@ -223,7 +216,7 @@ const ShotLogPanel = ({ shots, onDeleteShot, onClearAll, onEditShot, selectedDat
       {/* クラブ別平均飛距離 */}
       {clubStats.length > 0 && (
         <div className="shotlog-club-stats">
-          <h4>📊 クラブ別飛距離</h4>
+          <h4>クラブ別飛距離</h4>
           <div className="shotlog-club-stats-table">
             <div className="shotlog-club-stats-header">
               <span>クラブ</span>

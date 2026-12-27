@@ -16,7 +16,7 @@ const HoleScoreHistory = ({ holeHistory }) => {
   return (
     <>
       <section className="score-history-summary-section">
-        <h2>📋 過去のスコア</h2>
+        <h2>過去のスコア</h2>
         <div className="table-container">
           <table className="summary-table">
             <thead>
@@ -50,7 +50,7 @@ const HoleScoreHistory = ({ holeHistory }) => {
       </section>
 
       <section className="graph-section">
-        <h2>📈 スコア推移</h2>
+        <h2>スコア推移</h2>
         <div className="chart-container">
           <ResponsiveContainer width="100%" height={300}>
             <LineChart data={chartData}>

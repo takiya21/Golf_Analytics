@@ -1,5 +1,5 @@
 import React, { createContext, useState, useEffect, useRef } from 'react';
-import { BrowserRouter as Router, Routes, Route, Link, useParams } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Link, NavLink, useLocation, useParams } from 'react-router-dom';
 import { useJsApiLoader } from '@react-google-maps/api';
 import ErrorBoundary from './components/ErrorBoundary';
 import Dashboard from './pages/Dashboard';
@@ -40,6 +40,7 @@ function GoogleMapsProvider({ children }) {
 function AppContent() {
   const [navHidden, setNavHidden] = useState(false);
   const lastScrollY = useRef(0);
+  const { pathname } = useLocation();
 
   useEffect(() => {
     const onScroll = () => {
@@ -59,13 +60,13 @@ function AppContent() {
     <div className="app">
       <nav className={`navbar${navHidden ? ' navbar--hidden' : ''}`}>
         <div className="nav-container">
-          <Link to="/" className="nav-logo">⛳ Golfys</Link>
+          <Link to="/" className="nav-logo">Golfys</Link>
           <ul className="nav-menu">
-            <li className="nav-item"><Link to="/" className="nav-link">ホーム</Link></li>
-            <li className="nav-item"><Link to="/manual-score" className="nav-link">スコア登録</Link></li>
-            <li className="nav-item"><Link to="/analysis" className="nav-link">スコア分析</Link></li>
-            <li className="nav-item"><Link to="/courses" className="nav-link">コース分析</Link></li>
-            <li className="nav-item"><Link to="/shot-analysis" className="nav-link">ショット分析</Link></li>
+            <li className="nav-item"><NavLink to="/" end className="nav-link">ホーム</NavLink></li>
+            <li className="nav-item"><NavLink to="/manual-score" className={({ isActive }) => `nav-link${isActive || pathname.startsWith('/memo') ? ' active' : ''}`}>スコア登録</NavLink></li>
+            <li className="nav-item"><NavLink to="/analysis" className="nav-link">スコア分析</NavLink></li>
+            <li className="nav-item"><NavLink to="/courses" className={({ isActive }) => `nav-link${isActive || pathname.startsWith('/hole/') ? ' active' : ''}`}>コース分析</NavLink></li>
+            <li className="nav-item"><NavLink to="/shot-analysis" className="nav-link">ショット分析</NavLink></li>
           </ul>
         </div>
       </nav>

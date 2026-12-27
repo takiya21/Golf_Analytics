@@ -167,7 +167,6 @@ const GpsNavigation = ({ holeNumber, par, yardage, onGreenTap, shots, nextShotNu
       <div className="gps-nav-section">
         <div className="gps-nav-fallback">
           <div className="gps-nav-fallback-header">
-            <span className="gps-nav-icon">📡</span>
             <h3>リアルタイム GPS ナビ</h3>
           </div>
           <div className="gps-hole-info-banner">
@@ -178,18 +177,18 @@ const GpsNavigation = ({ holeNumber, par, yardage, onGreenTap, shots, nextShotNu
           {currentPos && holeCoords && (
             <div className="gps-distance-panel">
               <div className="gps-distance-item gps-distance-green">
-                <span className="gps-distance-label">🏁 グリーンまで</span>
+                <span className="gps-distance-label">グリーンまで</span>
                 <span className="gps-distance-value">{distanceToGreen} yd</span>
               </div>
               <div className="gps-distance-item gps-distance-tee">
-                <span className="gps-distance-label">🏌️ ティーまで</span>
+                <span className="gps-distance-label">ティーまで</span>
                 <span className="gps-distance-value">{distanceToTee} yd</span>
               </div>
             </div>
           )}
-          {gpsError && <p className="gps-error-msg">⚠️ {gpsError}</p>}
+          {gpsError && <p className="gps-error-msg">{gpsError}</p>}
           <div className="gps-nav-setup-guide">
-            <p>🗺️ Google Maps 航空写真を表示するには:</p>
+            <p>Google Maps 航空写真を表示するには:</p>
             <ol>
               <li><a href="https://console.cloud.google.com/" target="_blank" rel="noreferrer">Google Cloud Console</a> で Maps JavaScript API を有効化</li>
               <li>APIキーを取得</li>
@@ -199,7 +198,7 @@ const GpsNavigation = ({ holeNumber, par, yardage, onGreenTap, shots, nextShotNu
           </div>
           {holeCoords && (
             <button className="btn btn-green-detail" onClick={onGreenTap}>
-              🟢 グリーン攻略図を見る
+              グリーン攻略図を見る
             </button>
           )}
         </div>
@@ -213,7 +212,6 @@ const GpsNavigation = ({ holeNumber, par, yardage, onGreenTap, shots, nextShotNu
       <div className="gps-nav-section">
         <div className="gps-nav-fallback">
           <div className="gps-nav-fallback-header">
-            <span className="gps-nav-icon">⚠️</span>
             <h3>Google Maps 読み込みエラー</h3>
           </div>
           <div className="gps-hole-info-banner">
@@ -224,19 +222,19 @@ const GpsNavigation = ({ holeNumber, par, yardage, onGreenTap, shots, nextShotNu
           {currentPos && holeCoords && (
             <div className="gps-distance-panel">
               <div className="gps-distance-item gps-distance-green">
-                <span className="gps-distance-label">🏁 グリーンまで</span>
+                <span className="gps-distance-label">グリーンまで</span>
                 <span className="gps-distance-value">{distanceToGreen} yd</span>
               </div>
               <div className="gps-distance-item gps-distance-tee">
-                <span className="gps-distance-label">🏌️ ティーまで</span>
+                <span className="gps-distance-label">ティーまで</span>
                 <span className="gps-distance-value">{distanceToTee} yd</span>
               </div>
             </div>
           )}
           <div className="gps-nav-setup-guide">
-            <p>⚠️ Google Maps の読み込みに失敗しました</p>
-            <p style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.5)' }}>{loadError.message}</p>
-            <p>🔧 以下を確認してください:</p>
+            <p>Google Maps の読み込みに失敗しました</p>
+            <p style={{ fontSize: '0.8rem', color: '#3d4f43' }}>{loadError.message}</p>
+            <p>以下を確認してください:</p>
             <ol>
               <li><a href="https://console.cloud.google.com/apis/library/maps-backend.googleapis.com" target="_blank" rel="noreferrer">Maps JavaScript API</a> が有効化されているか</li>
               <li><a href="https://console.cloud.google.com/billing" target="_blank" rel="noreferrer">課金（Billing）</a>が有効化されているか</li>
@@ -245,7 +243,7 @@ const GpsNavigation = ({ holeNumber, par, yardage, onGreenTap, shots, nextShotNu
           </div>
           {holeCoords && (
             <button className="btn btn-green-detail" onClick={onGreenTap}>
-              🟢 グリーン攻略図を見る
+              グリーン攻略図を見る
             </button>
           )}
         </div>
@@ -291,7 +289,6 @@ const GpsNavigation = ({ holeNumber, par, yardage, onGreenTap, shots, nextShotNu
           onClick={handleRecordCurrentPos}
           title="現在地をショット地点として記録"
         >
-          <span className="shotlog-record-icon">📍</span>
           <span className="shotlog-record-text">現在地を記録</span>
         </button>
       </CourseMap>
@@ -299,31 +296,31 @@ const GpsNavigation = ({ holeNumber, par, yardage, onGreenTap, shots, nextShotNu
       {/* 距離パネル */}
       <div className="gps-distance-panel">
         <div className="gps-distance-item gps-distance-green">
-          <span className="gps-distance-label">🏁 ティー→グリーン</span>
+          <span className="gps-distance-label">ティー→グリーン</span>
           <span className="gps-distance-value">{yardage} yd</span>
         </div>
         {distanceToGreen !== null && (
           <div className="gps-distance-item gps-distance-tee">
-            <span className="gps-distance-label">📍 現在地→グリーン</span>
+            <span className="gps-distance-label">現在地→グリーン</span>
             <span className="gps-distance-value">{distanceToGreen} yd</span>
           </div>
         )}
       </div>
 
       {holeCoords?.needsReview && (
-        <p className="gps-error-msg">⚠️ このホールは登録座標がヤード表示と合わないため、残り距離は目安です</p>
+        <p className="gps-error-msg">このホールは登録座標がヤード表示と合わないため、残り距離は目安です</p>
       )}
 
       {/* グリーン攻略図ボタン */}
       <button className="btn btn-green-detail" onClick={onGreenTap}>
-        🟢 グリーン攻略図を見る
+        グリーン攻略図を見る
       </button>
 
       {/* ── 日付セレクター（複数選択対応） ── */}
       {(availableDates && availableDates.length > 0) && (
         <div className="shotlog-date-selector">
           <div className="shotlog-date-header">
-            <label className="shotlog-date-label">📅 日付選択</label>
+            <label className="shotlog-date-label">日付選択</label>
             {availableDates.length > 1 && (
               <button
                 className={`shotlog-date-all-btn ${isAllSelected ? 'shotlog-date-all-active' : ''}`}
@@ -336,7 +333,7 @@ const GpsNavigation = ({ holeNumber, par, yardage, onGreenTap, shots, nextShotNu
           <div className="shotlog-date-tabs">
             {availableDates.map((date) => {
               const isSelected = selectedDates && selectedDates.includes(date);
-              const color = dateColorMap[date] || '#667eea';
+              const color = dateColorMap[date] || '#1f6b3f';
               const count = shotCountByDate ? shotCountByDate[date] : 0;
               return (
                 <button

@@ -54,8 +54,8 @@ const ManualScore = () => {
 
   return (
     <div className="manual-score-page">
-      <h1>✍️ スコアを手動入力</h1>
-      <Link to="/memo" className="memo-entry-link">🎤 ラウンド中に音声メモで記録する</Link>
+      <h1>スコアを手動入力</h1>
+      <Link to="/memo" className="memo-entry-link">ラウンド中に音声メモで記録する</Link>
       
       <div className="form-header">
         <div className="form-group">

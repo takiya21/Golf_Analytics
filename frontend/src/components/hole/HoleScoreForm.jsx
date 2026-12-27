@@ -62,7 +62,7 @@ const HoleScoreForm = ({ holeNumber, onSaved }) => {
 
   return (
     <section className="input-form-section">
-      <h2>➕ スコアを追加</h2>
+      <h2>スコアを追加</h2>
       <div className="input-form">
         <div className="form-group">
           <label>プレー日</label>

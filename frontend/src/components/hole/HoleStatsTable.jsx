@@ -4,7 +4,7 @@ import { formatPercent } from '../../utils/roundStats';
 /** ホールの成績統計（スコア別・パーオン率・FWキープ） */
 const HoleStatsTable = ({ stats }) => (
     <section className="stats-section">
-      <h2>📊 成績統計</h2>
+      <h2>成績統計</h2>
     <div className="stats-table-wrapper">
       <div className="stats-summary-row">
         <div className="stats-summary-item">

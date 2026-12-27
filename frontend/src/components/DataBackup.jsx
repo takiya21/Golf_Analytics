@@ -25,13 +25,13 @@ const DataBackup = () => {
 
   return (
     <section className="action-area">
-      <h2>💾 データ管理</h2>
+      <h2>データ管理</h2>
       <p style={{ marginBottom: '1rem', fontSize: '0.9rem', color: '#666' }}>
         記録はこの端末のブラウザ内だけにあります。定期的に書き出しておくと、機種変更やデータ削除に備えられます。
       </p>
       <div className="button-group">
-        <button className="btn btn-primary" onClick={downloadBackup}>⬇️ 書き出す</button>
-        <button className="btn btn-secondary" onClick={() => inputRef.current.click()}>⬆️ 読み込む</button>
+        <button className="btn btn-primary" onClick={downloadBackup}>書き出す</button>
+        <button className="btn btn-secondary" onClick={() => inputRef.current.click()}>読み込む</button>
       </div>
       <input ref={inputRef} type="file" accept=".json,application/json" onChange={handleFile} style={{ display: 'none' }} />
     </section>

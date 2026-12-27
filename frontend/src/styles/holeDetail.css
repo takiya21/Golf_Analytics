@@ -102,7 +102,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 1.5rem;
-  background: rgba(102, 126, 234, 0.02);
+  background: rgba(31, 107, 63, 0.02);
   padding: 1.5rem;
   border-radius: 8px;
   margin-bottom: 1rem;
@@ -133,7 +133,7 @@
 .form-group select:focus {
   outline: none;
   border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  box-shadow: 0 0 0 3px rgba(31, 107, 63, 0.1);
 }
 
 /* 履歴テーブル */
@@ -166,11 +166,11 @@
 }
 
 .history-table tbody tr:nth-child(odd) {
-  background: rgba(102, 126, 234, 0.02);
+  background: rgba(31, 107, 63, 0.02);
 }
 
 .history-table tbody tr:hover {
-  background: rgba(102, 126, 234, 0.08);
+  background: rgba(31, 107, 63, 0.08);
 }
 
 .history-table .score-cell {
@@ -203,11 +203,11 @@
 }
 
 .summary-table tbody tr:nth-child(odd) {
-  background: rgba(102, 126, 234, 0.02);
+  background: rgba(31, 107, 63, 0.02);
 }
 
 .summary-table tbody tr:hover {
-  background: rgba(102, 126, 234, 0.08);
+  background: rgba(31, 107, 63, 0.08);
 }
 
 .summary-table .score-cell {
@@ -228,7 +228,7 @@
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 1rem;
   padding: 1rem;
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.08) 0%, rgba(118, 75, 162, 0.08) 100%);
+  background: linear-gradient(135deg, rgba(31, 107, 63, 0.08) 0%, rgba(23, 64, 42, 0.08) 100%);
   border-radius: 6px;
   border-left: 4px solid var(--primary-color);
 }
@@ -269,7 +269,7 @@
 }
 
 .stats-table thead {
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
+  background: linear-gradient(135deg, rgba(31, 107, 63, 0.15) 0%, rgba(23, 64, 42, 0.15) 100%);
   border-bottom: 2px solid var(--primary-color);
 }
 
@@ -292,7 +292,7 @@
 }
 
 .stats-table tbody tr:hover {
-  background-color: rgba(102, 126, 234, 0.05);
+  background-color: rgba(31, 107, 63, 0.05);
 }
 
 .stats-table tbody tr:last-child td {
@@ -300,7 +300,7 @@
 }
 
 .stats-table tbody tr.score-group-header {
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  background: linear-gradient(135deg, rgba(31, 107, 63, 0.1) 0%, rgba(23, 64, 42, 0.1) 100%);
 }
 
 .stats-table tbody tr.score-group-header td {
@@ -311,7 +311,7 @@
 }
 
 .stats-table tbody tr.score-group-header:hover {
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  background: linear-gradient(135deg, rgba(31, 107, 63, 0.1) 0%, rgba(23, 64, 42, 0.1) 100%);
 }
 
 .stats-table .stats-percentage {
@@ -349,7 +349,7 @@
 }
 
 .stats-table-transposed thead {
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
+  background: linear-gradient(135deg, rgba(31, 107, 63, 0.15) 0%, rgba(23, 64, 42, 0.15) 100%);
   border-bottom: 2px solid var(--primary-color);
 }
 
@@ -381,7 +381,7 @@
 }
 
 .stats-table-transposed tbody tr:hover td {
-  background-color: rgba(102, 126, 234, 0.05);
+  background-color: rgba(31, 107, 63, 0.05);
 }
 
 /* グリッド版（非推奨、後方互換性） */
@@ -392,7 +392,7 @@
 }
 
 .stat-box {
-  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  background: linear-gradient(135deg, rgba(31, 107, 63, 0.1) 0%, rgba(23, 64, 42, 0.1) 100%);
   padding: 1.5rem;
   border-radius: 8px;
   text-align: center;
@@ -431,7 +431,7 @@
   border-top: none;
   border-bottom: none;
   padding: 0.5rem 0.75rem;
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  background: var(--secondary-color);
   justify-content: space-between;
   gap: 0.4rem;
   flex-wrap: nowrap;
@@ -455,13 +455,13 @@
 }
 
 .navigation-buttons.map-top-nav .btn-tertiary {
-  background: rgba(78, 205, 196, 0.15);
-  color: #4ecdc4;
-  border: 1px solid rgba(78, 205, 196, 0.3);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
 }
 
 .navigation-buttons.map-top-nav .btn-tertiary:active {
-  background: rgba(78, 205, 196, 0.3);
+  background: rgba(255, 255, 255, 0.25);
 }
 
 .navigation-buttons .btn {
@@ -553,6 +553,8 @@
     font-size: 1.4rem;
   }
 
+  .hole-detail-page { padding-top: 0; }
+
   .navigation-buttons {
     flex-direction: column;
   }
@@ -560,6 +562,10 @@
   .navigation-buttons .btn {
     width: 100%;
   }
+
+  /* 地図の上のホール移動は横に並べる */
+  .navigation-buttons.map-top-nav { flex-direction: row; }
+  .navigation-buttons.map-top-nav .btn { width: auto; min-height: 40px; }
 }
 
 /* ===== タブ切り替えバナーボタン ===== */
@@ -589,18 +595,18 @@
 }
 
 .tab-switch-btn.to-map {
-  background: linear-gradient(135deg, #2e7d32 0%, #43a047 100%);
+  background: var(--primary-color);
   color: #fff;
 }
 
 /* ===== マップ下スコアサマリーカード ===== */
 .hole-score-summary-card {
   margin: 0.75rem 1rem;
-  background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+  background: #fdfdfa;
   border-radius: 14px;
   padding: 1rem 1.2rem;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
-  border: 1px solid rgba(102, 126, 234, 0.12);
+  border: 1px solid rgba(31, 107, 63, 0.12);
 }
 
 .hole-score-summary-header {
@@ -619,7 +625,7 @@
 .hole-score-summary-par {
   font-size: 0.8rem;
   font-weight: 600;
-  color: #888;
+  color: var(--text-secondary);
   background: rgba(0,0,0,0.04);
   padding: 2px 10px;
   border-radius: 20px;
@@ -649,13 +655,13 @@
 .mini-stat-label {
   font-size: 0.65rem;
   font-weight: 600;
-  color: #999;
+  color: var(--text-secondary);
   margin-top: 2px;
 }
 
 .hole-score-summary-empty {
   text-align: center;
-  color: #aaa;
+  color: var(--text-secondary);
   font-size: 0.82rem;
   padding: 0.5rem 0;
   margin-bottom: 0.75rem;
@@ -667,7 +673,7 @@
   padding: 0.7rem;
   border: none;
   border-radius: 10px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--primary-color);
   color: #fff;
   font-size: 0.9rem;
   font-weight: 700;
@@ -708,7 +714,7 @@
   gap: 2px;
   border: none;
   background: transparent;
-  color: #999;
+  color: var(--text-secondary);
   font-size: 0.75rem;
   padding: 6px 0;
   cursor: pointer;
@@ -717,7 +723,8 @@
 }
 
 .hole-tab-btn.active {
-  color: #2e7d32;
+  box-shadow: inset 0 3px 0 var(--primary-color);
+  color: #1f6b3f;
   background: rgba(46, 125, 50, 0.06);
 }
 

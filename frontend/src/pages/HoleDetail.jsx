@@ -153,7 +153,7 @@ const HoleDetail = () => {
                 className="hole-score-detail-btn"
                 onClick={() => setActiveTab('score')}
               >
-                📊 スコア詳細を見る
+                スコア詳細を見る
               </button>
             </div>
           </>
@@ -168,7 +168,7 @@ const HoleDetail = () => {
                 className="tab-switch-btn to-map"
                 onClick={() => setActiveTab('map')}
               >
-                🗺️ コースマップを見る
+                コースマップを見る
               </button>
             </div>
 
@@ -204,11 +204,11 @@ const HoleDetail = () => {
                 className="tab-switch-btn to-map"
                 onClick={() => setActiveTab('map')}
               >
-                🗺️ コースマップを見る
+                コースマップを見る
               </button>
             </div>
             <div className="shot-analysis-wrapper">
-              <h2 className="shot-analysis-page-title">📊 Hole {hole.hole_number} ショット分析</h2>
+              <h2 className="shot-analysis-page-title">Hole {hole.hole_number} ショット分析</h2>
               <ShotAnalysis
                 shotLogByDate={shotLogByDate}
               />
@@ -224,21 +224,18 @@ const HoleDetail = () => {
           className={`hole-tab-btn ${activeTab === 'map' ? 'active' : ''}`}
           onClick={() => setActiveTab('map')}
         >
-          <span className="hole-tab-icon">🗺️</span>
           <span className="hole-tab-label">コースマップ</span>
         </button>
         <button
           className={`hole-tab-btn ${activeTab === 'score' ? 'active' : ''}`}
           onClick={() => setActiveTab('score')}
         >
-          <span className="hole-tab-icon">📝</span>
           <span className="hole-tab-label">スコア入力</span>
         </button>
         <button
           className={`hole-tab-btn ${activeTab === 'analysis' ? 'active' : ''}`}
           onClick={() => setActiveTab('analysis')}
         >
-          <span className="hole-tab-icon">📊</span>
           <span className="hole-tab-label">ショット分析</span>
         </button>
       </div>

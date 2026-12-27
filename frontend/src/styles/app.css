@@ -8,7 +8,7 @@
   position: sticky;
   top: 0;
   z-index: 1000;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--bar-color);
   padding: 1rem 0;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   transition: transform 0.3s ease;
@@ -63,6 +63,11 @@
   background: rgba(255, 255, 255, 0.1);
 }
 
+.nav-link.active {
+  border-bottom-color: white;
+  font-weight: 700;
+}
+
 .main-content {
   flex: 1;
   max-width: 1200px;
@@ -72,7 +77,7 @@
 }
 
 .footer {
-  background: #333;
+  background: var(--bar-color);
   color: white;
   text-align: center;
   padding: 2rem;
@@ -81,17 +86,32 @@
 }
 
 @media (max-width: 768px) {
+  /* 5つのタブを1行に収める。ロゴは「ホーム」と同じ行き先なので省く */
+  .navbar {
+    padding: 0;
+  }
+
+  .nav-logo {
+    display: none;
+  }
+
   .nav-container {
-    padding: 0 1rem;
+    padding: 0 0.5rem;
   }
 
   .nav-menu {
-    gap: 1rem;
+    flex: 1;
+    justify-content: space-between;
+    gap: 0;
   }
 
   .nav-link {
-    padding: 0.5rem 0.75rem;
-    font-size: 0.9rem;
+    display: block;
+    padding: 0.7rem 0.15rem 0.6rem;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+    font-size: clamp(0.7rem, 3.5vw, 0.95rem);
+    white-space: nowrap;
   }
 
   .main-content {

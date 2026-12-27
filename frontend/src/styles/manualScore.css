@@ -44,7 +44,7 @@
 .form-group select:focus {
   outline: none;
   border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  box-shadow: 0 0 0 3px rgba(31, 107, 63, 0.1);
 }
 
 .scores-table {
@@ -80,12 +80,13 @@
 }
 
 .scores-table tbody tr:hover {
-  background: rgba(102, 126, 234, 0.03);
+  background: rgba(31, 107, 63, 0.03);
 }
 
 .scores-table input[type="number"],
 .scores-table select {
   width: 100%;
+  min-width: 52px;
   padding: 0.5rem;
   border: 1px solid var(--border-color);
   border-radius: 4px;
@@ -97,7 +98,7 @@
 .scores-table select:focus {
   outline: none;
   border-color: var(--primary-color);
-  background: rgba(102, 126, 234, 0.05);
+  background: rgba(31, 107, 63, 0.05);
 }
 
 .scores-table input[type="checkbox"] {
@@ -136,14 +137,14 @@
 }
 
 .btn-primary {
-  background: #667eea;
+  background: #1f6b3f;
   color: white;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #5568d3;
+  background: #17402a;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 4px 12px rgba(31, 107, 63, 0.3);
 }
 
 .btn-secondary {
@@ -187,7 +188,12 @@
 /* Responsive */
 @media (max-width: 768px) {
   .manual-score-page {
-    padding: 1rem;
+    padding: 0;
+  }
+
+  .form-header {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
   }
 
   .manual-score-container h1 {

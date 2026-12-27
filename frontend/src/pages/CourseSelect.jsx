@@ -8,7 +8,7 @@ const CourseSelect = () => {
 
   return (
     <div className="course-select-page">
-      <h1>🏌️ {COURSE.name}</h1>
+      <h1>{COURSE.name}</h1>
       <p className="course-info">Par {COURSE.par} | 18 Holes</p>
       
       <div className="holes-grid">
