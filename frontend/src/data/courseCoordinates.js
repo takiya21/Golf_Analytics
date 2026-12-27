@@ -162,3 +162,11 @@ export function calcBearing(lat1, lng1, lat2, lng2) {
     Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(dLng);
   return (toDeg(Math.atan2(y, x)) + 360) % 360;
 }
+
+/**
+ * 2つのショット地点間の距離（ヤード）。どちらかの位置が欠けていれば null
+ */
+export function shotDistanceYards(from, to) {
+  if (!from?.pos || !to?.pos) return null;
+  return metersToYards(calcDistanceMeters(from.pos.lat, from.pos.lng, to.pos.lat, to.pos.lng));
+}

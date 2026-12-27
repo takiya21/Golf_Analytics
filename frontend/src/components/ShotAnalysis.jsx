@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
-import { calcDistanceMeters, metersToYards } from '../data/courseCoordinates';
+import { shotDistanceYards } from '../data/courseCoordinates';
 
 /**
  * ショット分析コンポーネント
@@ -46,9 +46,7 @@ const ShotAnalysis = ({ shotLogByDate, holePar, holeNumber }) => {
       shots.forEach((shot, idx) => {
         let distance = null;
         if (idx < shots.length - 1) {
-          const next = shots[idx + 1];
-          const distM = calcDistanceMeters(shot.pos.lat, shot.pos.lng, next.pos.lat, next.pos.lng);
-          distance = metersToYards(distM);
+          distance = shotDistanceYards(shot, shots[idx + 1]);
         }
         result.push({ ...shot, _date: date, distance });
       });

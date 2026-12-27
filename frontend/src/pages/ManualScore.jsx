@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { toLocalDateString } from '../utils/date';
 import '../styles/manualScore.css';
 
 const ManualScore = () => {
   const navigate = useNavigate();
-  const [playDate, setPlayDate] = useState(new Date().toISOString().split('T')[0]);
+  const [playDate, setPlayDate] = useState(toLocalDateString());
   const [roundData, setRoundData] = useState({});
 
   // コース・ホールデータ

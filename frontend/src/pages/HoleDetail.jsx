@@ -4,6 +4,7 @@ import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Responsi
 import GpsNavigation from '../components/GpsNavigation';
 import GreenDetailPopup from '../components/GreenDetailPopup';
 import ShotAnalysis from '../components/ShotAnalysis';
+import { toLocalDateString } from '../utils/date';
 import '../styles/holeDetail.css';
 import '../styles/gpsNavigation.css';
 import '../styles/shotLog.css';
@@ -180,7 +181,7 @@ const HoleDetail = () => {
 
   // フォーム状態
   const [formData, setFormData] = useState({
-    date: new Date().toISOString().split('T')[0],
+    date: toLocalDateString(),
     score: '',
     putts: '',
     first_club: '',
@@ -204,7 +205,7 @@ const HoleDetail = () => {
   const shotLogKey = `golfys_shotlog_${currentHoleNumber}`;
 
   // 今日の日付文字列
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = toLocalDateString();
 
   const [shotLogByDate, setShotLogByDate] = useState(() => {
     try {
@@ -483,7 +484,7 @@ const HoleDetail = () => {
     
     // フォームをリセット
     setFormData({
-      date: new Date().toISOString().split('T')[0],
+      date: toLocalDateString(),
       score: '',
       putts: '',
       first_club: '',

@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useCallback, useRef, useContext, useMemo } from 'react';
 import { GoogleMap, Marker, Circle, OverlayView, Polyline } from '@react-google-maps/api';
-import { HOLE_COORDINATES, calcDistanceMeters, metersToYards, calcBearing } from '../data/courseCoordinates';
+import { HOLE_COORDINATES, calcDistanceMeters, metersToYards, calcBearing, shotDistanceYards } from '../data/courseCoordinates';
 import { GoogleMapsContext } from '../App';
+import { toLocalDateString } from '../utils/date';
 import ShotLogModal from './ShotLogModal';
 import ShotLogPanel from './ShotLogPanel';
 
@@ -232,7 +233,7 @@ const GpsNavigation = ({ holeNumber, par, yardage, onGreenTap, shots, onAddShot,
   const handleEditShotStart = useCallback((index, shot) => {
     setEditingShotIndex(index);
     setEditingShotData(shot);
-    setPendingPosition(shot.position);
+    setPendingPosition(shot.pos);
     setShotModalOpen(true);
   }, []);
 
@@ -293,8 +294,8 @@ const GpsNavigation = ({ holeNumber, par, yardage, onGreenTap, shots, onAddShot,
       for (let i = 0; i < dateShots.length - 1; i++) {
         const from = dateShots[i];
         const to = dateShots[i + 1];
-        const distM = calcDistanceMeters(from.pos.lat, from.pos.lng, to.pos.lat, to.pos.lng);
-        const distYd = metersToYards(distM);
+        const distYd = shotDistanceYards(from, to);
+        if (distYd === null) continue; // 位置が欠けたショットは線を引けない
         lines.push({
           path: [from.pos, to.pos],
           distance: distYd,
@@ -502,7 +503,7 @@ const GpsNavigation = ({ holeNumber, par, yardage, onGreenTap, shots, onAddShot,
           ))}
 
           {/* ── ショットログ：番号付きマーカー ── */}
-          {shots && shots.map((shot, idx) => (
+          {shots && shots.map((shot, idx) => shot.pos && (
             <Marker
               key={`shot-marker-${idx}`}
               position={shot.pos}
@@ -632,12 +633,12 @@ const GpsNavigation = ({ holeNumber, par, yardage, onGreenTap, shots, onAddShot,
             })}
           </div>
           {/* 今日が一覧にない場合：今日のタブを表示 */}
-          {!availableDates.includes(new Date().toISOString().slice(0, 10)) && (
+          {!availableDates.includes(toLocalDateString()) && (
             <button
               className="shotlog-date-tab shotlog-date-tab-new"
-              onClick={() => onToggleDate(new Date().toISOString().slice(0, 10))}
+              onClick={() => onToggleDate(toLocalDateString())}
             >
-              ＋ 今日 ({formatDateLabel(new Date().toISOString().slice(0, 10))})
+              ＋ 今日 ({formatDateLabel(toLocalDateString())})
             </button>
           )}
         </div>

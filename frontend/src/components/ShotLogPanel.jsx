@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { calcDistanceMeters, metersToYards } from '../data/courseCoordinates';
+import { shotDistanceYards } from '../data/courseCoordinates';
 
 /**
  * ショットログパネル
@@ -18,8 +18,7 @@ const ShotLogPanel = ({ shots, onDeleteShot, onClearAll, onEditShot, selectedDat
       if (idx < shots.length - 1) {
         const next = shots[idx + 1];
         if (shot._date === next._date) {
-          const distM = calcDistanceMeters(shot.pos.lat, shot.pos.lng, next.pos.lat, next.pos.lng);
-          distance = metersToYards(distM);
+          distance = shotDistanceYards(shot, next);
         }
       }
       return { ...shot, distance };
