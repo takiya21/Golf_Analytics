@@ -19,3 +19,14 @@ export function loadShotLog(holeNumber) {
 export function saveShotLog(holeNumber, shotLogByDate) {
   return writeJson(keyOf(holeNumber), shotLogByDate);
 }
+
+/** その日に最後に記録したホール番号。記録が無ければ null */
+export function findLastRecordedHole(date) {
+  let last = null;
+  for (let hole = 1; hole <= 18; hole++) {
+    (loadShotLog(hole)[date] || []).forEach(({ recordedAt }) => {
+      if (recordedAt && (!last || recordedAt > last.recordedAt)) last = { hole, recordedAt };
+    });
+  }
+  return last?.hole ?? null;
+}

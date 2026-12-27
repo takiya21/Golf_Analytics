@@ -20,6 +20,7 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
   const [slopes, setSlopes] = useState([]);
   const [positionType, setPositionType] = useState('');
   const [shotResult, setShotResult] = useState('');
+  const [memo, setMemo] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const isEditMode = !!editingShot;
@@ -36,12 +37,14 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
       setSlopes(editingShot.slopes || []);
       setPositionType(editingShot.positionType || '');
       setShotResult(editingShot.shotResult || '');
+      setMemo(editingShot.memo || '');
     } else {
       // 新規モード
       setClub('');
       setSlopes([]);
       setPositionType(shotNumber === 1 ? 'tee' : '');
       setShotResult('');
+      setMemo('');
     }
     setConfirmDelete(false);
   }, [isOpen, editingShot, shotNumber]);
@@ -74,6 +77,7 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
       slopes,
       positionType,
       shotResult,
+      memo: memo.trim(),
       lie: POSITIONS[positionType]?.label || '',
       shotType: positionType === 'ob_penalty' ? 'ob'
               : club === 'PT' ? 'putt'
@@ -108,6 +112,18 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
           <span className="shotlog-pos-text">
             {position ? `${position.lat.toFixed(6)}, ${position.lng.toFixed(6)}` : '位置不明'}
           </span>
+        </div>
+
+        {/* メモ */}
+        <div className="shotlog-modal-section">
+          <label className="shotlog-modal-label" htmlFor="shotlog-memo">📝 メモ</label>
+          <textarea
+            id="shotlog-memo"
+            className="shotlog-memo-input"
+            rows={2}
+            value={memo}
+            onChange={(e) => setMemo(e.target.value)}
+          />
         </div>
 
         {/* クラブ選択 */}

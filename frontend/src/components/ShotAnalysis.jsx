@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
-import { CHART_COLORS, SHOT_RESULTS, isPutt, isOb } from '../constants/shot';
+import { CHART_COLORS, SHOT_RESULTS, isPutt, isOb, isScorable } from '../constants/shot';
 import { analyzeClubs, analyzePositions, analyzeSlopes, analyzeResults, withDistances } from '../utils/shotStats';
 
 /**
@@ -18,6 +18,7 @@ const ShotAnalysis = ({ shotLogByDate }) => {
   // 日付ごとのショット数（＝スコア）
   const scoreByDate = useMemo(() => {
     return Object.entries(shotLogByDate)
+      .filter(([, shots]) => isScorable(shots))
       .map(([date, shots]) => ({
         date,
         shotCount: shots.length,

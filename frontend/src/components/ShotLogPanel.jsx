@@ -153,7 +153,7 @@ const ShotLogPanel = ({ shots, onDeleteShot, onClearAll, onEditShot, selectedDat
               <div className="shotlog-item-details">
                 {/* 1行目: クラブ + 地点 + 種別 */}
                 <div className="shotlog-item-top">
-                  <span className="shotlog-club-badge">{shot.club}</span>
+                  <span className="shotlog-club-badge">{shot.club || 'クラブ未入力'}</span>
                   {posLabel && <span className="shotlog-lie-badge">{posLabel}</span>}
                   <span
                     className="shotlog-type-badge"
@@ -182,6 +182,7 @@ const ShotLogPanel = ({ shots, onDeleteShot, onClearAll, onEditShot, selectedDat
                     )}
                   </div>
                 )}
+                {shot.memo && <div className="shotlog-item-memo">📝 {shot.memo}</div>}
                 {/* 3行目: 飛距離 */}
                 {shot.distance !== null && (
                   <div className="shotlog-item-distance">

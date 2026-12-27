@@ -1,4 +1,4 @@
-import { isPutt, isOb } from '../constants/shot';
+import { isPutt, isOb, isScorable } from '../constants/shot';
 import { COURSE, getPar } from '../data/course';
 
 /** 2打目の地点からフェアウェイキープを判定する。Par3・判定できない場合は空 */
@@ -25,6 +25,7 @@ export function shotsToHoleScore(shots, holeNumber) {
 /**
  * ショットログの変更を、変更があった日付のラウンドだけに反映する。
  * 手入力・手直ししたホール（_from_shotlog が無い）は書き換えない。
+ * クラブ未入力のショットがある間は、パット数などが決まらないのでスコアを作らない。
  * @returns {Array} 反映後のラウンド一覧（引数は変更しない）
  */
 export function applyShotLogToRounds(rounds, holeNumber, shotLogByDate, changedDates) {
@@ -36,7 +37,7 @@ export function applyShotLogToRounds(rounds, holeNumber, shotLogByDate, changedD
     const current = round?.holes[holeNumber];
     if (current && !current._from_shotlog) return;
 
-    if (shots.length > 0) {
+    if (isScorable(shots)) {
       const score = shotsToHoleScore(shots, holeNumber);
       if (round) {
         result = result.map((r) => (r === round ? { ...r, holes: { ...r.holes, [holeNumber]: score } } : r));
@@ -52,7 +53,7 @@ export function applyShotLogToRounds(rounds, holeNumber, shotLogByDate, changedD
         }];
       }
     } else if (current) {
-      // ログが全て消えたら自動記録のスコアも消す。空になった自動ラウンドは残さない
+      // ログが全て消えた・未入力が残っているなら、自動記録のスコアも消す。空になった自動ラウンドは残さない
       const { [holeNumber]: _removed, ...holes } = round.holes;
       result = Object.keys(holes).length === 0 && round._from_shotlog
         ? result.filter((r) => r !== round)

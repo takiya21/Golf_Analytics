@@ -13,6 +13,7 @@ function HoleDetailWrapper() {
 }
 import Rounds from './pages/Rounds';
 import ManualScore from './pages/ManualScore';
+import RoundMemo from './pages/RoundMemo';
 import ScoreAnalysis from './pages/ScoreAnalysis';
 import ShotAnalysisPage from './pages/ShotAnalysisPage';
 import './styles/app.css';
@@ -77,6 +78,8 @@ function AppContent() {
           <Route path="/rounds" element={<Rounds />} />
           <Route path="/rounds/:roundId" element={<Rounds />} />
           <Route path="/manual-score" element={<ManualScore />} />
+          <Route path="/memo" element={<RoundMemo />} />
+          <Route path="/memo/:holeId" element={<RoundMemo />} />
           <Route path="/analysis" element={<ScoreAnalysis />} />
           <Route path="/shot-analysis" element={<ShotAnalysisPage />} />
         </Routes>

@@ -496,7 +496,7 @@ const GpsNavigation = ({ holeNumber, par, yardage, onGreenTap, shots, nextShotNu
                 fontWeight: 'bold',
                 fontSize: '12px',
               }}
-              title={`#${shot.number} ${shot.club} (${shot.lie || ''})`}
+              title={`#${shot.number} ${shot.club || 'クラブ未入力'} (${shot.lie || ''})`}
               zIndex={100 + idx}
             />
           ))}

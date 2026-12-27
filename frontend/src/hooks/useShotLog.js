@@ -97,7 +97,7 @@ export function useShotLog(currentHoleNumber, onRoundsChanged) {
     const dateKey = todayStr;
     setShotLogByDate((prev) => {
       const existing = prev[dateKey] || [];
-      return { ...prev, [dateKey]: [...existing, shotData] };
+      return { ...prev, [dateKey]: [...existing, { ...shotData, number: existing.length + 1 }] };
     });
     // 今日が選択に入っていなければ追加
     setSelectedDates((prev) => prev.includes(todayStr) ? prev : [...prev, todayStr]);
@@ -147,13 +147,23 @@ export function useShotLog(currentHoleNumber, onRoundsChanged) {
       const existing = prev[dateKey] || [];
       const updated = existing.map((s, i) => {
         if (i === dateIndex) {
-          return { ...updatedData, number: i + 1 };
+          return { ...s, ...updatedData, number: i + 1 }; // 録音時刻など、編集画面に無い項目は残す
         }
         return s;
       });
       return { ...prev, [dateKey]: updated };
     });
   }, [shotLog, selectedDates]);
+
+  // id を指定して一部の項目だけ書き換える（位置や音声が後から届くとき用）。
+  // 既に削除されていれば何もしない
+  const handleUpdateShot = useCallback((id, patch) => {
+    setShotLogByDate((prev) => {
+      const date = Object.keys(prev).find((d) => prev[d].some((s) => s.id === id));
+      if (!date) return prev;
+      return { ...prev, [date]: prev[date].map((s) => (s.id === id ? { ...s, ...patch } : s)) };
+    });
+  }, []);
 
   // 全ショットクリア（選択中の全日付のショットをクリア）
   const handleClearShots = useCallback(() => {
@@ -171,6 +181,6 @@ export function useShotLog(currentHoleNumber, onRoundsChanged) {
 
   return {
     shotLogByDate, shotLog, selectedDates, availableDates, shotCountByDate, isAllSelected, nextShotNumber,
-    handleToggleDate, handleToggleAllDates, handleAddShot, handleDeleteShot, handleEditShot, handleClearShots,
+    handleToggleDate, handleToggleAllDates, handleAddShot, handleDeleteShot, handleEditShot, handleUpdateShot, handleClearShots,
   };
 }

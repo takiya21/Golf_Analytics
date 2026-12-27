@@ -53,3 +53,6 @@ export const CHART_COLORS = ['#667eea', '#4ecdc4', '#ff6b6b', '#f39c12', '#9b59b
 
 export const isPutt = (shot) => shot.shotType === 'putt' || shot.club === 'PT';
 export const isOb = (shot) => shot.shotType === 'ob' || shot.positionType === 'ob_penalty';
+
+/** クラブ未入力（音声メモだけ）のショットがなく、打数・パット数を数えられるか */
+export const isScorable = (shots) => shots.length > 0 && shots.every((s) => s.club);

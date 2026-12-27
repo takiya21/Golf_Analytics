@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { toLocalDateString } from '../utils/date';
 import { parseCount } from '../utils/number';
 import { CLUBS, FW_OPTIONS, clubLabel } from '../constants/shot';
@@ -55,6 +55,7 @@ const ManualScore = () => {
   return (
     <div className="manual-score-page">
       <h1>✍️ スコアを手動入力</h1>
+      <Link to="/memo" className="memo-entry-link">🎤 ラウンド中に音声メモで記録する</Link>
       
       <div className="form-header">
         <div className="form-group">

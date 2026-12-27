@@ -5,7 +5,7 @@ import {
   Tooltip, ResponsiveContainer, Legend, RadarChart, Radar, PolarGrid,
   PolarAngleAxis, PolarRadiusAxis,
 } from 'recharts';
-import { CHART_COLORS, SHOT_RESULTS, isPutt, isOb } from '../constants/shot';
+import { CHART_COLORS, SHOT_RESULTS, isPutt, isOb, isScorable } from '../constants/shot';
 import { getPar } from '../data/course';
 import { loadShotLog } from '../storage/shotLogs';
 import { formatDateLabel } from '../utils/date';
@@ -83,7 +83,7 @@ const ShotAnalysisPage = () => {
       if (!holeData) continue;
       dates.forEach((date) => {
         const shots = holeData[date];
-        if (!shots || shots.length === 0) return;
+        if (!shots || !isScorable(shots)) return;
         if (!holesMap[h]) holesMap[h] = [];
         holesMap[h].push({
           date,
