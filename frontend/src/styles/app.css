@@ -4,10 +4,8 @@
   min-height: 100vh;
 }
 
-/* 見出しと同じ書体にそろえる */
 .navbar,
 .footer {
-  font-family: var(--font-heading);
   font-weight: 800;
 }
 

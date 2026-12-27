@@ -13,7 +13,7 @@
   color: var(--text-primary);
 }
 .memo-hole-nav button { flex: 0 0 56px; font-size: 1.4rem; }
-.memo-hole-nav select { flex: 1; min-width: 0; text-align: center; text-align-last: center; font-family: var(--font-heading); font-size: 1.2rem; font-weight: 800; }
+.memo-hole-nav select { flex: 1; min-width: 0; text-align: center; text-align-last: center; font-size: 1.2rem; font-weight: 800; }
 .memo-hole-nav button:disabled,
 .memo-item-actions button:disabled { opacity: 0.4; }
 
@@ -57,7 +57,7 @@
 }
 .memo-checklist li + li { border-top: 1px solid rgba(23, 33, 27, 0.14); }
 .memo-checklist strong { font-size: 0.92rem; white-space: nowrap; }
-.memo-checklist span { font-size: 0.75rem; white-space: nowrap; }
+.memo-checklist span { font-size: 0.8rem; white-space: nowrap; }
 .memo-checklist .is-done { background: var(--primary-color); color: white; }
 
 .memo-status {
@@ -69,7 +69,7 @@
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.93);
   box-shadow: 0 6px 18px rgba(8, 20, 12, 0.35);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   line-height: 1.4;
 }
 .memo-remaining { font-family: var(--font-distance); font-size: 1.2rem; font-weight: 600; line-height: 1; }

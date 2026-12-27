@@ -23,7 +23,7 @@ class ErrorBoundary extends React.Component {
           <button className="btn btn-primary" onClick={downloadBackup}>記録を書き出す</button>
           <a className="btn btn-secondary" href={import.meta.env.BASE_URL}>ホームへ戻る</a>
         </div>
-        <p style={{ marginTop: '1.5rem', fontSize: '0.75rem', color: '#999' }}>{this.state.error.message}</p>
+        <p style={{ marginTop: '1.5rem', fontSize: '0.8rem', color: '#999' }}>{this.state.error.message}</p>
       </div>
     );
   }

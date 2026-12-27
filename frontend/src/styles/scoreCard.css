@@ -1,10 +1,10 @@
 .score-card { display: grid; gap: 0.6rem; }
-.score-card table { width: 100%; table-layout: fixed; border-collapse: collapse; font-family: var(--font-number); font-weight: 600; }
+.score-card table { width: 100%; table-layout: fixed; border-collapse: collapse; font-weight: 600; }
 .score-card th,
 .score-card td { height: 26px; padding: 0; border: 1px solid #9fb3a4; text-align: center; font-size: 0.95rem; }
 .score-card th { background: var(--secondary-color); color: white; }
 .score-card th:last-child { width: 12%; font-size: 0.8rem; }
-.score-card-par td { color: var(--text-secondary); font-weight: 500; }
+.score-card-par td { color: var(--text-secondary); font-weight: 600; }
 .score-card .score-card-score td { position: relative; height: 40px; color: #2b3138; font-size: 1.2rem; line-height: 1; }
 .score-card .score-card-score span { position: relative; }
 .score-card svg {

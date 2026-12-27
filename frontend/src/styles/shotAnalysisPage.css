@@ -55,7 +55,7 @@
   border: 1px solid rgba(23, 33, 27, 0.23);
   background: rgba(23, 33, 27, 0.04);
   color: var(--text-secondary);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   white-space: nowrap;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -80,7 +80,7 @@
 }
 
 .sap-round-meta {
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   color: var(--text-secondary);
 }
 
@@ -138,7 +138,7 @@
 }
 
 .sap-summary-label {
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   color: var(--text-secondary);
 }
 
@@ -155,7 +155,7 @@
   grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 3px;
   padding: 6px 6px;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   font-weight: 600;
   color: var(--text-secondary);
   text-align: center;
@@ -167,7 +167,7 @@
   grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 4px;
   padding: 8px 8px;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   text-align: center;
   border-radius: 8px;
   cursor: pointer;
@@ -197,7 +197,7 @@
 
 .sap-hole-sd {
   color: var(--text-secondary);
-  font-size: 0.68rem;
+  font-size: 0.8rem;
 }
 
 .sap-hole-best {
@@ -229,7 +229,7 @@
   display: grid;
   gap: 4px;
   padding: 6px 8px;
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   font-weight: 600;
   color: var(--text-secondary);
   text-align: center;
@@ -252,7 +252,7 @@
   display: grid;
   gap: 4px;
   padding: 8px 8px;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   text-align: center;
   border-radius: 8px;
   transition: background 0.15s ease;
@@ -286,7 +286,7 @@
 
 .sap-cell-sd {
   color: var(--text-secondary);
-  font-size: 0.72rem;
+  font-size: 0.8rem;
 }
 
 .sap-cell-good {
@@ -328,13 +328,13 @@
 }
 
 .sap-stat-name {
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
   flex: 1;
 }
 
 .sap-stat-count {
-  font-size: 0.7rem;
+  font-size: 0.8rem;
   color: var(--text-secondary);
 }
 
@@ -356,12 +356,12 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   color: var(--text-secondary);
 }
 
 .sap-stat-detail {
-  font-size: 0.65rem;
+  font-size: 0.8rem;
   color: var(--text-secondary);
 }
 
@@ -384,13 +384,13 @@
 }
 
 .sap-result-name {
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
   min-width: 100px;
 }
 
 .sap-result-count {
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   color: var(--text-secondary);
   min-width: 36px;
   text-align: right;
@@ -411,7 +411,7 @@
 }
 
 .sap-result-pct {
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   font-weight: 600;
   min-width: 32px;
   text-align: right;
@@ -427,7 +427,7 @@
 }
 
 .sap-chart-container h3 {
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
   text-align: center;
   margin: 0 0 8px;
@@ -452,7 +452,7 @@
 }
 
 .sap-empty-hint {
-  font-size: 0.75rem !important;
+  font-size: 0.8rem !important;
   color: var(--text-secondary) !important;
   line-height: 1.6;
   margin-bottom: 24px !important;
@@ -490,7 +490,7 @@
     grid-template-columns: repeat(8, minmax(0, 1fr));
     padding-left: 0;
     padding-right: 0;
-    font-size: 0.65rem;
+    font-size: 0.8rem;
     gap: 2px;
   }
 }
@@ -526,7 +526,7 @@
 }
 
 .sap-slope-detail-count {
-  font-size: 0.72rem;
+  font-size: 0.8rem;
   color: var(--text-secondary);
 }
 
@@ -559,7 +559,7 @@
   padding: 3px 8px;
   border-radius: 8px;
   border: 1px solid;
-  font-size: 0.68rem;
+  font-size: 0.8rem;
   color: var(--text-primary);
   background: rgba(23, 33, 27, 0.02);
 }
@@ -576,4 +576,8 @@
 
 .sap-chart-container .recharts-legend-item-text {
   color: var(--text-secondary) !important;
+}
+
+@media (max-width: 480px) {
+  .sap-hole-table-header { font-size: 0.72rem; white-space: nowrap; }
 }

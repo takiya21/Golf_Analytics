@@ -242,7 +242,7 @@
 .stats-summary-label {
   color: var(--text-secondary);
   font-size: 0.85rem;
-  font-weight: 500;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -500,7 +500,7 @@
   }
 
   .stats-summary-label {
-    font-size: 0.75rem;
+    font-size: 0.8rem;
   }
 
   .stats-summary-value {
@@ -532,7 +532,7 @@
 
   .stats-table-transposed th {
     padding: 0.7rem 0.5rem;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
   }
 
   .stats-table-transposed td {
@@ -653,7 +653,7 @@
 }
 
 .mini-stat-label {
-  font-size: 0.65rem;
+  font-size: 0.8rem;
   font-weight: 600;
   color: var(--text-secondary);
   margin-top: 2px;
@@ -715,7 +715,7 @@
   border: none;
   background: transparent;
   color: var(--text-secondary);
-  font-size: 0.75rem;
+  font-size: 0.8rem;
   padding: 6px 0;
   cursor: pointer;
   transition: color 0.2s, background 0.2s;
@@ -738,7 +738,6 @@
 }
 
 .hole-tab-label {
-  font-family: var(--font-heading);
   font-size: 0.85rem;
   font-weight: 800;
   letter-spacing: 0.02em;

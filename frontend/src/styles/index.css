@@ -13,10 +13,8 @@
   --bg-light: #e3e7de;
   --bar-color: #14241a;
   --record-color: #c3271b;
-  --font-body: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
-  --font-heading: 'Shippori Mincho B1', 'Hiragino Mincho ProN', 'Noto Serif JP', serif;
-  --font-number: 'Source Serif 4', Georgia, serif;
-  /* ラウンド中に遠目で読む距離の数字 */
+  --font-body: 'Shippori Mincho B1', 'Hiragino Mincho ProN', 'Noto Serif JP', serif;
+  /* ラウンド中に遠目で読む距離の数字だけ、別の書体にする */
   --font-distance: 'Sofia Sans Semi Condensed', 'Arial Narrow', sans-serif;
   --bg-white: #ffffff;
   --border-color: #e0e0e0;
@@ -24,16 +22,35 @@
   --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
+html {
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* スマホでは文字と余白を全体に小さくする（rem の基準を 16px から下げる） */
+@media (max-width: 768px) {
+  html { font-size: 14px; }
+}
+
 body {
   font-family: var(--font-body);
+  font-weight: 600; /* 細い線がかすれないよう、明朝の標準をやや太くする */
   color: var(--text-primary);
   background: var(--bg-light);
   line-height: 1.6;
 }
 
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
 h1,
-h2 {
-  font-family: var(--font-heading);
+h2,
+h3,
+h4 {
   font-weight: 800;
 }
 
@@ -156,7 +173,7 @@ select:focus {
 .link-more {
   color: var(--primary-color);
   text-decoration: none;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .link-more:hover {
@@ -180,4 +197,4 @@ select:focus {
 }
 
 /* 円グラフの項目名が端で切れないようにする */
-.recharts-pie-label-text { font-size: 0.7rem; }
+.recharts-pie-label-text { font-size: 0.8rem; }
