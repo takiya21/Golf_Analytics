@@ -56,8 +56,7 @@ export default defineConfig({
   },
   // 開発環境最適化
   optimizeDeps: {
-    include: ['react', 'react-dom', 'react-router-dom', 'axios'],
-    exclude: ['tesseract.js']
+    include: ['react', 'react-dom', 'react-router-dom']
   },
   // Optimize build
   build: {

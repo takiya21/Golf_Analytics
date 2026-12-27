@@ -26,3 +26,6 @@ yarn-error.log*
 # OSが生成するゴミファイル
 .DS_Store
 Thumbs.db
+
+# Vite のキャッシュ
+.vite/
