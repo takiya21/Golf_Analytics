@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+import DataBackup from '../components/DataBackup';
 import { loadRounds } from '../storage/rounds';
 import { formatPercent, summarizeHoles, summarizeRounds } from '../utils/roundStats';
 import '../styles/dashboard.css';
@@ -184,6 +185,8 @@ const Dashboard = () => {
             <p>ラウンドデータがありません。スコアを登録してください。</p>
           )}
         </section>
+
+        <DataBackup />
       </div>
     </div>
   );

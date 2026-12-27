@@ -1,6 +1,7 @@
 import React, { createContext, useState, useEffect, useRef } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, useParams } from 'react-router-dom';
 import { useJsApiLoader } from '@react-google-maps/api';
+import ErrorBoundary from './components/ErrorBoundary';
 import Dashboard from './pages/Dashboard';
 import CourseSelect from './pages/CourseSelect';
 import HoleDetail from './pages/HoleDetail';
@@ -90,11 +91,13 @@ function AppContent() {
 
 function App() {
   return (
-    <GoogleMapsProvider>
-      <Router basename="/Golf_Analytics">
-        <AppContent />
-      </Router>
-    </GoogleMapsProvider>
+    <ErrorBoundary>
+      <GoogleMapsProvider>
+        <Router basename="/Golf_Analytics">
+          <AppContent />
+        </Router>
+      </GoogleMapsProvider>
+    </ErrorBoundary>
   );
 }
 
