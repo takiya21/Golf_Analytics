@@ -134,6 +134,21 @@ h4 {
   cursor: not-allowed;
 }
 
+/* 赤い主ボタンに次ぐ、枠だけのボタン */
+.outline-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  border: 1.5px solid var(--primary-color);
+  border-radius: 26px;
+  background: #fdfdfa;
+  color: var(--primary-color);
+  font-size: 1.05rem;
+  font-weight: bold;
+  text-decoration: none;
+}
+
 /* Form Elements */
 input[type="text"],
 input[type="date"],

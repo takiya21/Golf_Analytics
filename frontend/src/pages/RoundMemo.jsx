@@ -196,12 +196,10 @@ const HoleMemo = ({ hole, fix, gpsError, capture }) => {
         {shots.some((s) => !s.club) && (
           <p className="memo-hint">クラブが未入力のショットがある間は、このホールはスコアに反映されません。「詳細」で後から入力できます。</p>
         )}
-        <p className="memo-hint">
-          {!canSpeak && <>このブラウザは音声認識に対応していません。記録した後、メモ欄でキーボードのマイクを使ってください。<br /></>}
-          <Link to={`/hole/${holeNumber}`}>コース分析でこのホールを見る</Link>
-          <br />
-          音声の文字起こしはブラウザの機能を使うため、音声が Google や Apple などに送られる場合があります。
-        </p>
+        {!canSpeak && (
+          <p className="memo-hint">このブラウザは音声認識に対応していません。記録した後、メモ欄でキーボードのマイクを使ってください。</p>
+        )}
+        <Link to={`/hole/${holeNumber}`} className="outline-btn">このホールのコース分析</Link>
       </div>
 
       {/* 地図や一覧を動かしても押せるよう、画面の下に固定する */}

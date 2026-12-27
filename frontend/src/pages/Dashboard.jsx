@@ -89,7 +89,7 @@ const Dashboard = () => {
           )}
         </section>
 
-        <Link to="/manual-score" className="past-score-btn">過去のスコア入力</Link>
+        <Link to="/manual-score" className="outline-btn">過去のスコア入力</Link>
 
         <section className="stats-summary">
           <h2>基本統計</h2>

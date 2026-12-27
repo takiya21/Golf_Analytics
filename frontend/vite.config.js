@@ -3,15 +3,23 @@ import react from '@vitejs/plugin-react'
 import fs from 'fs'
 import path from 'path'
 
-// hole_img フォルダを配信するカスタムミドルウェア
+// ホールの写真（リポジトリ直下の hole_img）を、開発サーバーで配信し、ビルド結果にも含める
 // base が /Golf_Analytics/ のため、リクエストパスは /Golf_Analytics/hole_img/... となる
 function serveHoleImages() {
+  const source = path.join(__dirname, '..', 'hole_img')
+  let outDir
   return {
     name: 'serve-hole-images',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir)
+    },
+    writeBundle() {
+      fs.cpSync(source, path.join(outDir, 'hole_img'), { recursive: true })
+    },
     configureServer(server) {
       // base 付きパス（/Golf_Analytics/hole_img）と base 無しパス（/hole_img）の両方に対応
       const handler = (req, res, next) => {
-        const filePath = path.join(__dirname, '..', 'hole_img', req.url)
+        const filePath = path.join(source, req.url)
         if (fs.existsSync(filePath)) {
           res.setHeader('Content-Type', 'image/webp')
           res.setHeader('Cache-Control', 'public, max-age=86400')
