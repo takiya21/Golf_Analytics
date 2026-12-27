@@ -13,8 +13,11 @@
   --bg-light: #e3e7de;
   --bar-color: #14241a;
   --record-color: #c3271b;
-  --font-number: 'Barlow Semi Condensed', 'Arial Narrow', sans-serif;
-  --font-pencil: 'Klee One', cursive;
+  --font-body: 'Zen Kaku Gothic New', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --font-heading: 'Shippori Mincho B1', 'Hiragino Mincho ProN', 'Noto Serif JP', serif;
+  --font-number: 'Source Serif 4', Georgia, serif;
+  /* ラウンド中に遠目で読む距離の数字 */
+  --font-distance: 'Sofia Sans Semi Condensed', 'Arial Narrow', sans-serif;
   --bg-white: #ffffff;
   --border-color: #e0e0e0;
   --shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
@@ -22,10 +25,16 @@
 }
 
 body {
-  font-family: 'BIZ UDPGothic', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  font-family: var(--font-body);
   color: var(--text-primary);
   background: var(--bg-light);
   line-height: 1.6;
+}
+
+h1,
+h2 {
+  font-family: var(--font-heading);
+  font-weight: 800;
 }
 
 /* Main Content */

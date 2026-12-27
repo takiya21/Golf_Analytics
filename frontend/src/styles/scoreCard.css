@@ -3,10 +3,9 @@
 .score-card th,
 .score-card td { height: 26px; padding: 0; border: 1px solid #9fb3a4; text-align: center; font-size: 0.95rem; }
 .score-card th { background: var(--secondary-color); color: white; }
-.score-card th:last-child { width: 12%; }
+.score-card th:last-child { width: 12%; font-size: 0.8rem; }
 .score-card-par td { color: var(--text-secondary); font-weight: 500; }
-/* 鉛筆で書き込んだように見せる */
-.score-card .score-card-score td { position: relative; height: 40px; color: #2b3138; font-family: var(--font-pencil); font-size: 1.3rem; line-height: 1; }
+.score-card .score-card-score td { position: relative; height: 40px; color: #2b3138; font-size: 1.2rem; line-height: 1; }
 .score-card .score-card-score span { position: relative; }
 .score-card svg {
   position: absolute;

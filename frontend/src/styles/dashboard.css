@@ -26,7 +26,7 @@
 
 .dashboard-header > * { position: relative; }
 
-.dashboard-header h1 { font-size: 1.55rem; line-height: 1.3; }
+.dashboard-header h1 { font-size: clamp(1.1rem, 6.4vw, 1.55rem); line-height: 1.3; }
 
 .home-record-btn {
   display: flex;
@@ -44,7 +44,7 @@
 
 /* 紙のスコアカード */
 .last-round {
-  padding: 1rem 0.75rem 0.5rem;
+  padding: 1rem 0.75rem;
   border-radius: 3px;
   background: #fdfdfa;
   box-shadow: 0 1px 2px rgba(20, 30, 22, 0.35), 0 12px 24px rgba(20, 30, 22, 0.22);
@@ -53,8 +53,20 @@
 .last-round-head { display: flex; align-items: center; justify-content: space-between; padding: 0 0.25rem 0.6rem; }
 .last-round h2 { font-size: 1.2rem; }
 .last-round p { font-size: 0.9rem; color: var(--text-secondary); }
-.last-round-head strong { color: #2b3138; font-family: var(--font-pencil); font-size: 2.8rem; line-height: 1; }
-.last-round .link-more { display: flex; align-items: center; justify-content: center; min-height: 48px; }
+.last-round-head strong { color: #2b3138; font-family: var(--font-number); font-size: 2.6rem; font-weight: 600; line-height: 1; }
+.past-score-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  border: 1.5px solid var(--primary-color);
+  border-radius: 26px;
+  background: #fdfdfa;
+  color: var(--primary-color);
+  font-size: 1.05rem;
+  font-weight: bold;
+  text-decoration: none;
+}
 
 .dashboard-container {
   display: grid;

@@ -87,8 +87,9 @@ const Dashboard = () => {
               <p>スコアを登録すると、ここに前回のスコアカードが出ます。</p>
             </>
           )}
-          <Link to="/manual-score" className="link-more">終わったスコアを手で入力する</Link>
         </section>
+
+        <Link to="/manual-score" className="past-score-btn">過去のスコア入力</Link>
 
         <section className="stats-summary">
           <h2>基本統計</h2>
