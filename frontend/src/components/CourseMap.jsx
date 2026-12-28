@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { GoogleMap, Marker, Circle, OverlayView, Polyline } from '@react-google-maps/api';
 import { HOLE_COORDINATES } from '../data/courseCoordinates';
+import { loadLayups, saveLayup } from '../storage/layups';
 import { calcBearing, calcDistanceMeters, offsetPosition, shotDistanceYards, zoomToFit } from '../utils/geo';
 
 const MAP_CONTAINER_STYLE = {
@@ -46,21 +47,29 @@ const TEE_ICON = {
   strokeWeight: 2,
 };
 
-// ティーショットの目安の地点
+// ティーショットの目安の地点。指でつかめるよう、点の周りの透明な部分（直径 48px）も反応させる
+const LAYUP_SIZE = 48;
+const LAYUP_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="${LAYUP_SIZE}" height="${LAYUP_SIZE}"><circle cx="24" cy="24" r="7" fill="#ffd54a" stroke="#17211b" stroke-width="2"/></svg>`;
 const LAYUP_ICON = {
-  path: 0,
-  scale: 6,
-  fillColor: '#ffd54a',
-  fillOpacity: 1,
-  strokeColor: '#17211b',
-  strokeWeight: 2,
+  url: `data:image/svg+xml,${encodeURIComponent(LAYUP_SVG)}`,
+  anchor: { x: LAYUP_SIZE / 2, y: LAYUP_SIZE / 2 },
 };
+const LAYUP_SHAPE = { type: 'circle', coords: [LAYUP_SIZE / 2, LAYUP_SIZE / 2, LAYUP_SIZE / 2] };
+const LAYUP_OPTIONS = { crossOnDrag: false, raiseOnDrag: false };
+const toPosition = (e) => ({ lat: e.latLng.lat(), lng: e.latLng.lng() });
 
 /** 地図上の目安と同じ黄色い点。消している間は、灰色にして斜線を引く */
 const LayupIcon = ({ hidden }) => (
   <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
     <circle cx="12" cy="12" r="6" fill={hidden ? '#9aa39d' : '#ffd54a'} />
     {hidden && <path d="M4 4 20 20" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" />}
+  </svg>
+);
+
+const RestoreIcon = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M8 5 4 9l4 4M4 9h9a5 5 0 0 1 0 10H9" />
+    <circle cx="19" cy="6" r="3" fill="#ffd54a" stroke="none" />
   </svg>
 );
 
@@ -109,6 +118,8 @@ const CourseMap = ({ holeNumber, yardage, shots, currentPos, dateColorMap = NO_C
   // 目安を消したホール。別のホールへ移ると、また表示する
   const [layupHiddenHole, setLayupHiddenHole] = useState(null);
   const showLayup = layupHiddenHole !== holeNumber;
+  const [movedLayups, setMovedLayups] = useState(loadLayups);
+  const [draggingLayup, setDraggingLayup] = useState(null); // 動かしている途中の位置
 
   // マップの中心をティーとグリーンの中間に設定（useMemo で参照を安定化）
   const mapCenter = useMemo(() => holeCoords
@@ -193,10 +204,12 @@ const CourseMap = ({ holeNumber, yardage, shots, currentPos, dateColorMap = NO_C
   };
 
   // ティーからグリーンへのフェアウェイライン。中間地点の目安を出している間は、そこを通る
-  const layup = holeCoords?.layup;
+  const isLayupMoved = Boolean(holeCoords?.layup && movedLayups[holeNumber]);
+  const savedLayup = isLayupMoved ? movedLayups[holeNumber] : holeCoords?.layup;
+  const layup = draggingLayup || savedLayup;
   const fairwayPath = useMemo(
-    () => (holeCoords ? [holeCoords.tee, showLayup && holeCoords.layup, holeCoords.green].filter(Boolean) : []),
-    [holeCoords, showLayup]
+    () => (holeCoords ? [holeCoords.tee, showLayup && layup, holeCoords.green].filter(Boolean) : []),
+    [holeCoords, showLayup, layup]
   );
 
   return (
@@ -234,10 +247,23 @@ const CourseMap = ({ holeNumber, yardage, shots, currentPos, dateColorMap = NO_C
           />
         )}
 
-        {/* 中間地点の目安。地図のタップを妨げないよう、押せない表示にする */}
+        {/* 中間地点の目安。指で動かせる。動かさずに押したときは、地図を押したのと同じにする */}
         {layup && showLayup && (
           <>
-            <Marker position={layup} icon={LAYUP_ICON} clickable={false} title="中間地点の目安" />
+            <Marker
+              position={savedLayup}
+              icon={LAYUP_ICON}
+              shape={LAYUP_SHAPE}
+              options={LAYUP_OPTIONS}
+              title="中間地点の目安（動かせます）"
+              draggable
+              onClick={onClick}
+              onDrag={(e) => setDraggingLayup(toPosition(e))}
+              onDragEnd={(e) => {
+                setMovedLayups(saveLayup(holeNumber, toPosition(e)));
+                setDraggingLayup(null);
+              }}
+            />
             <OverlayView position={layup} mapPaneName={OverlayView.OVERLAY_LAYER}>
               <div className="layup-label">
                 <strong>{shotDistanceYards({ pos: holeCoords.tee }, { pos: layup })} yd</strong>
@@ -331,6 +357,17 @@ const CourseMap = ({ holeNumber, yardage, shots, currentPos, dateColorMap = NO_C
           onClick={() => setLayupHiddenHole(showLayup ? holeNumber : null)}
         >
           <LayupIcon hidden={!showLayup} />
+        </button>
+      )}
+      {isLayupMoved && showLayup && (
+        <button
+          type="button"
+          className="layup-toggle-btn layup-restore-btn"
+          title="目安を最初の位置に戻す"
+          aria-label="目安を最初の位置に戻す"
+          onClick={() => setMovedLayups(saveLayup(holeNumber, null))}
+        >
+          <RestoreIcon />
         </button>
       )}
 

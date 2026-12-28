@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadRounds, saveRounds } from '../src/storage/rounds';
+import { loadLayups, saveLayup } from '../src/storage/layups';
 import { loadShotLog } from '../src/storage/shotLogs';
 import { createBackup, parseBackup, restoreBackup } from '../src/storage/backup';
 import { applyShotLogToRounds } from '../src/utils/shotLogSync';
@@ -59,6 +60,25 @@ describe('保存データ', () => {
   it('旧形式のショットログ（配列）を読める', () => {
     localStorage.setItem('golfys_shotlog_1', JSON.stringify(log[D]));
     expect(loadShotLog(1).unknown).toHaveLength(3);
+  });
+});
+
+describe('動かした中間地点', () => {
+  const pos = { lat: 34.88, lng: 137.67 };
+  it('ホールごとに保存し、そのホールだけ元に戻せる', () => {
+    saveLayup(1, pos);
+    saveLayup(10, pos);
+    expect(loadLayups()).toEqual({ 1: pos, 10: pos });
+    expect(saveLayup(1, null)).toEqual({ 10: pos });
+    expect(loadLayups()).toEqual({ 10: pos });
+  });
+  it('位置として使えない値は無視する', () => {
+    localStorage.setItem('golfys_layups', JSON.stringify({ 1: { lat: 'x' }, 2: null, 4: pos }));
+    expect(loadLayups()).toEqual({ 4: pos });
+  });
+  it('バックアップに含まれる', () => {
+    saveLayup(1, pos);
+    expect(JSON.parse(createBackup()).data).toHaveProperty('golfys_layups');
   });
 });
 
