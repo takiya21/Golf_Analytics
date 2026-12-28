@@ -145,9 +145,6 @@ const HoleMemo = ({ hole, fix, gpsError, capture, onNextHole }) => {
       </div>
 
       <div className="memo-list-area" ref={listRef}>
-        {HOLE_COORDINATES[holeNumber]?.needsReview && (
-          <p className="memo-hint">このホールは登録座標がヤード表示と合わないため、残り距離は目安です</p>
-        )}
         {shots.length === 0 && <p className="memo-empty">今日の記録はまだありません</p>}
         <ol className="memo-list">
           {shots.map((shot, index) => {

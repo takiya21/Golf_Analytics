@@ -50,11 +50,22 @@ describe('コースデータ', () => {
     expect(COURSE.holes).toHaveLength(18);
     expect(COURSE.holes.reduce((s, h) => s + h.par, 0)).toBe(COURSE.par);
   });
-  it('直線距離がヤード表示を1割以上超えるホールには、要確認の印がある', () => {
+  it('ティーからグリーンの直線距離が、ヤード表示と大きく違わない', () => {
     COURSE.holes.forEach(({ hole_number: n, yardage }) => {
-      const c = HOLE_COORDINATES[n];
-      const tooLong = shotDistanceYards({ pos: c.tee }, { pos: c.green }) > yardage * 1.1;
-      expect(!!c.needsReview, `Hole ${n}`).toBe(tooLong);
+      const { tee, green } = HOLE_COORDINATES[n];
+      const ratio = shotDistanceYards({ pos: tee }, { pos: green }) / yardage;
+      expect(ratio, `Hole ${n}`).toBeGreaterThan(0.8); // 曲がったホールは直線のほうが短い
+      expect(ratio, `Hole ${n}`).toBeLessThan(1.05);
+    });
+  });
+  it('別のホールと同じ場所が登録されていない', () => {
+    ['tee', 'green'].forEach((kind) => {
+      COURSE.holes.forEach(({ hole_number: a }) => {
+        COURSE.holes.filter(({ hole_number: b }) => b > a).forEach(({ hole_number: b }) => {
+          const gap = shotDistanceYards({ pos: HOLE_COORDINATES[a][kind] }, { pos: HOLE_COORDINATES[b][kind] });
+          expect(gap, `${a}番と${b}番の${kind}`).toBeGreaterThan(10);
+        });
+      });
     });
   });
 });

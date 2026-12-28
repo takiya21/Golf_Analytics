@@ -259,9 +259,6 @@ const GpsNavigation = ({ holeNumber, par, yardage, onGreenTap, shots, nextShotNu
       </div>
 
       {gpsError && <p className="gps-error-msg">{gpsError}</p>}
-      {holeCoords?.needsReview && (
-        <p className="gps-error-msg">このホールは登録座標がヤード表示と合わないため、残り距離は目安です</p>
-      )}
 
       {/* グリーン攻略図ボタン */}
       <button className="btn btn-green-detail" onClick={onGreenTap}>
