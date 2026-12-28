@@ -21,7 +21,7 @@
 .round-memo .memo-error { font-size: 0.85rem; color: #b3261e; }
 .memo-empty { padding: 1rem; text-align: center; color: var(--text-secondary); }
 
-/* 航空写真を敷き、その上に目安と残り距離を重ねる */
+/* 航空写真を敷き、その上に残り距離を重ねる */
 .memo-stage {
   position: relative;
   /* 上のタブとホール選択、下の記録ボタンを除いた高さ */
@@ -31,34 +31,7 @@
   background: #3c5a35;
 }
 .round-memo .gps-map-container { position: absolute; inset: 0; height: auto; min-height: 0; }
-.memo-map-fallback { position: absolute; inset: 0; padding: 40% 110px 0 1rem; color: white; }
-
-.memo-checklist {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  bottom: 30px; /* 地図の権利表示を隠さない */
-  width: 92px;
-  max-height: 424px;
-  display: grid;
-  grid-auto-rows: 1fr;
-  overflow: hidden;
-  border-radius: 14px;
-  list-style: none;
-  background: rgba(255, 255, 255, 0.93);
-  box-shadow: 0 6px 18px rgba(8, 20, 12, 0.35);
-}
-.memo-checklist li {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 0 0.3rem 0 0.7rem;
-  line-height: 1.3;
-}
-.memo-checklist li + li { border-top: 1px solid rgba(23, 33, 27, 0.14); }
-.memo-checklist strong { font-size: 0.92rem; white-space: nowrap; }
-.memo-checklist span { font-size: 0.8rem; white-space: nowrap; }
-.memo-checklist .is-done { background: var(--primary-color); color: white; }
+.memo-map-fallback { position: absolute; inset: 0; padding: 40% 1rem 0; color: white; }
 
 .memo-status {
   position: absolute;

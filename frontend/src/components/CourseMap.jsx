@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useRef } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { GoogleMap, Marker, Circle, OverlayView, Polyline } from '@react-google-maps/api';
 import { HOLE_COORDINATES } from '../data/courseCoordinates';
 import { calcBearing, calcDistanceMeters, offsetPosition, shotDistanceYards, zoomToFit } from '../utils/geo';
@@ -98,6 +98,9 @@ const CourseMap = ({ holeNumber, yardage, shots, currentPos, dateColorMap = NO_C
   const mapRef = useRef(null);
   const mapInitializedRef = useRef(false);
   const holeCoords = HOLE_COORDINATES[holeNumber];
+  // 目安を消したホール。別のホールへ移ると、また表示する
+  const [layupHiddenHole, setLayupHiddenHole] = useState(null);
+  const showLayup = layupHiddenHole !== holeNumber;
 
   // マップの中心をティーとグリーンの中間に設定（useMemo で参照を安定化）
   const mapCenter = useMemo(() => holeCoords
@@ -224,7 +227,7 @@ const CourseMap = ({ holeNumber, yardage, shots, currentPos, dateColorMap = NO_C
         )}
 
         {/* 中間地点の目安。地図のタップを妨げないよう、押せない表示にする */}
-        {layup && (
+        {layup && showLayup && (
           <>
             <Marker position={layup} icon={LAYUP_ICON} clickable={false} title="中間地点の目安" />
             <OverlayView position={layup} mapPaneName={OverlayView.OVERLAY_LAYER}>
@@ -310,6 +313,16 @@ const CourseMap = ({ holeNumber, yardage, shots, currentPos, dateColorMap = NO_C
       >
         ↺
       </button>
+
+      {layup && (
+        <button
+          type="button"
+          className="layup-toggle-btn"
+          onClick={() => setLayupHiddenHole(showLayup ? holeNumber : null)}
+        >
+          {showLayup ? '目安を消す' : '目安を出す'}
+        </button>
+      )}
 
       {children}
     </div>

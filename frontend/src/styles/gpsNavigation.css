@@ -90,6 +90,23 @@
 
 .layup-label strong { display: block; color: #ffd54a; font-family: var(--font-distance); font-size: 14px; }
 
+/* 中間地点の目安を消す・出すボタン（地図を戻すボタンの右） */
+.layup-toggle-btn {
+  position: absolute;
+  top: 10px;
+  left: 58px;
+  z-index: 10;
+  min-height: 40px;
+  padding: 0 0.9rem;
+  border: none;
+  border-radius: 20px;
+  background: rgba(0, 0, 0, 0.55);
+  color: white;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+
 /* 距離パネル */
 .gps-distance-panel {
   display: flex;

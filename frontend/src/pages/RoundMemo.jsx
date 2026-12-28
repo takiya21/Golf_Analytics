@@ -21,8 +21,8 @@ import '../styles/roundMemo.css';
 const LOW_ACCURACY_M = 20;
 const noop = () => {};
 const newId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-// 重ねて表示するホール番号・目安・残り距離を避けて、ホール全体を収める
-const MAP_PADDING = { top: 90, bottom: 60, left: 20, right: 0 };
+// 重ねて表示する残り距離を避けて、ホール全体を収める
+const MAP_PADDING = { top: 90, bottom: 60, left: 0, right: 0 };
 const formatTime = (iso) => new Date(iso).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' });
 
 /** 位置からグリーン中央までの直線距離（ヤード）。位置が無ければ null */
@@ -43,21 +43,6 @@ const MicIcon = () => (
 const StopIcon = () => (
   <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="3" fill="currentColor" /></svg>
 );
-
-/** 話す項目の目安。shot を渡すと、触れた項目に ✓ を付ける */
-const MemoChecklist = ({ shot }) => {
-  const done = shot ? recordedItems(shot) : [];
-  return (
-    <ul className="memo-checklist" aria-label="記録する項目の目安">
-      {MEMO_ITEMS.map(({ key, label, example }) => (
-        <li key={key} className={done.includes(key) ? 'is-done' : ''}>
-          <strong>{done.includes(key) ? '✓ ' : ''}{label}</strong>
-          <span>{example}</span>
-        </li>
-      ))}
-    </ul>
-  );
-};
 
 /** 1ホール分の記録。ホールを変えると作り直される */
 const HoleMemo = ({ hole, fix, gpsError, capture, onNextHole }) => {
@@ -128,7 +113,6 @@ const HoleMemo = ({ hole, fix, gpsError, capture, onNextHole }) => {
             {hasValidKey && !loadError ? '地図を読み込み中…' : '地図を表示できません。記録はこのまま使えます。'}
           </p>
         )}
-        <MemoChecklist shot={listeningShot} />
         <div className="memo-status">
           {remaining !== null && (
             <p className="memo-remaining"><span>グリーンまで</span><strong>{remaining}</strong> yd</p>
