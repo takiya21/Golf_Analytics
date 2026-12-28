@@ -56,6 +56,14 @@ const LAYUP_ICON = {
   strokeWeight: 2,
 };
 
+/** 地図上の目安と同じ黄色い点。消している間は、灰色にして斜線を引く */
+const LayupIcon = ({ hidden }) => (
+  <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+    <circle cx="12" cy="12" r="6" fill={hidden ? '#9aa39d' : '#ffd54a'} />
+    {hidden && <path d="M4 4 20 20" stroke="#ffffff" strokeWidth="2.5" strokeLinecap="round" />}
+  </svg>
+);
+
 const NO_COLORS = {};
 
 // 地図の端から、ティー・グリーンまでの余白（px）。left と right は、重ねた表示を避けて左右にずらす量
@@ -318,9 +326,11 @@ const CourseMap = ({ holeNumber, yardage, shots, currentPos, dateColorMap = NO_C
         <button
           type="button"
           className="layup-toggle-btn"
+          title={showLayup ? '中間地点の目安を消す' : '中間地点の目安を出す'}
+          aria-label={showLayup ? '中間地点の目安を消す' : '中間地点の目安を出す'}
           onClick={() => setLayupHiddenHole(showLayup ? holeNumber : null)}
         >
-          {showLayup ? '目安を消す' : '目安を出す'}
+          <LayupIcon hidden={!showLayup} />
         </button>
       )}
 

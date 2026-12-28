@@ -96,15 +96,15 @@
   top: 10px;
   left: 58px;
   z-index: 10;
-  min-height: 40px;
-  padding: 0 0.9rem;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
   border: none;
-  border-radius: 20px;
+  border-radius: 50%;
   background: rgba(0, 0, 0, 0.55);
-  color: white;
-  font: inherit;
-  font-size: 0.85rem;
-  font-weight: bold;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
 }
 
 /* 距離パネル */
