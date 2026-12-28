@@ -1,6 +1,6 @@
 import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { GoogleMapsContext } from '../App';
+import { GoogleMapsContext } from '../contexts/GoogleMaps';
 import CourseMap from '../components/CourseMap';
 import ShotLogModal from '../components/ShotLogModal';
 import { PENALTIES, countStrokes, isHoledOut, shotTypeOf } from '../constants/shot';

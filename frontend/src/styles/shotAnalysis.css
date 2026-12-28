@@ -41,7 +41,6 @@
   color: var(--text-secondary);
 }
 
-
 /* ── セクション ── */
 .shot-analysis-section {
   padding: 1.25rem;
@@ -54,7 +53,6 @@
   margin: 0 0 1rem;
   color: var(--text-primary);
 }
-
 
 /* ── サマリーグリッド ── */
 .shot-analysis-summary-grid {
@@ -96,7 +94,6 @@
   color: var(--text-secondary);
   margin-top: 0.15rem;
 }
-
 
 /* ── テーブル ── */
 .shot-analysis-table {
@@ -167,7 +164,6 @@
   grid-template-columns: 1.5fr repeat(3, 1fr);
 }
 
-
 /* ── カードグリッド（地点状況） ── */
 .shot-analysis-cards {
   display: grid;
@@ -188,10 +184,6 @@
   align-items: center;
   gap: 0.35rem;
   margin-bottom: 0.5rem;
-}
-
-.shot-analysis-card-icon {
-  font-size: 1.1rem;
 }
 
 .shot-analysis-card-title {
@@ -230,7 +222,6 @@
 .shot-analysis-card-results {
   font-size: 0.8rem;
 }
-
 
 /* ── ショット結果カード ── */
 .shot-analysis-result-grid {
@@ -280,7 +271,6 @@
   text-align: right;
 }
 
-
 /* ── チャートコンテナ ── */
 .shot-analysis-chart-container {
   background: rgba(23, 33, 27, 0.02);
@@ -306,7 +296,6 @@
   color: var(--text-secondary) !important;
   font-size: 0.8rem !important;
 }
-
 
 /* ── 傾斜別ショット結果内訳 ── */
 .shot-analysis-table-7col {

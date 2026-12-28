@@ -236,10 +236,6 @@
   border-bottom: 1px solid rgba(23, 33, 27, 0.18);
 }
 
-.sap-table-header.six-col {
-  grid-template-columns: 50px repeat(5, 1fr);
-}
-
 .sap-table-header.seven-col {
   grid-template-columns: 46px repeat(6, 1fr);
 }
@@ -260,10 +256,6 @@
 
 .sap-table-row:hover {
   background: rgba(23, 33, 27, 0.03);
-}
-
-.sap-table-row.six-col {
-  grid-template-columns: 50px repeat(5, 1fr);
 }
 
 .sap-table-row.seven-col {
@@ -321,10 +313,6 @@
   display: flex;
   align-items: center;
   gap: 4px;
-}
-
-.sap-stat-icon {
-  font-size: 1rem;
 }
 
 .sap-stat-name {
@@ -438,11 +426,6 @@
 .sap-empty {
   text-align: center;
   padding: 60px 20px;
-}
-
-.sap-empty-icon {
-  font-size: 3rem;
-  margin-bottom: 16px;
 }
 
 .sap-empty p {

@@ -74,10 +74,6 @@
   border-bottom: 1px solid rgba(23, 33, 27, 0.13);
 }
 
-.shotlog-pos-icon {
-  font-size: 1.1rem;
-}
-
 .shotlog-pos-text {
   font-size: 0.8rem;
   color: var(--text-secondary);
@@ -129,38 +125,6 @@
   box-shadow: 0 2px 8px rgba(31, 107, 63, 0.4);
 }
 
-/* ライ選択 */
-.shotlog-lie-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 0.5rem;
-}
-
-.shotlog-lie-btn {
-  padding: 0.6rem 0.25rem;
-  border: 2px solid rgba(23, 33, 27, 0.23);
-  border-radius: 8px;
-  background: rgba(23, 33, 27, 0.04);
-  color: var(--text-primary);
-  font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  text-align: center;
-}
-
-.shotlog-lie-btn:hover {
-  background: rgba(31, 107, 63, 0.2);
-  border-color: rgba(31, 107, 63, 0.4);
-}
-
-.shotlog-lie-btn.active {
-  background: var(--primary-color);
-  border-color: #1f6b3f;
-  color: white;
-  box-shadow: 0 2px 8px rgba(31, 107, 63, 0.4);
-}
-
 /* ── 地点状況グリッド ── */
 .shotlog-position-grid {
   display: grid;
@@ -195,11 +159,6 @@
   border-color: #1f6b3f;
   color: white;
   box-shadow: 0 2px 8px rgba(31, 107, 63, 0.4);
-}
-
-.shotlog-position-icon {
-  font-size: 1.1rem;
-  line-height: 1;
 }
 
 .shotlog-position-text {
@@ -262,11 +221,6 @@
   background: #b86a14;
   border-color: #b86a14;
   color: white;
-}
-
-.shotlog-slope-icon {
-  font-size: 0.95rem;
-  line-height: 1;
 }
 
 .shotlog-slope-text {
@@ -347,11 +301,6 @@
   color: white;
 }
 
-.shotlog-result-icon {
-  font-size: 1.1rem;
-  line-height: 1;
-}
-
 .shotlog-result-text {
   font-size: 0.8rem;
   white-space: nowrap;
@@ -430,7 +379,6 @@
   to { box-shadow: 0 0 12px rgba(255, 107, 107, 0.5); }
 }
 
-
 /* ── マップ初期状態リセットボタン ── */
 .gps-reset-btn {
   position: absolute;
@@ -494,14 +442,9 @@
   transform: translateX(-50%) translateY(0);
 }
 
-.shotlog-record-icon {
-  font-size: 1.1rem;
-}
-
 .shotlog-record-text {
   font-size: 0.9rem;
 }
-
 
 /* ── マップ上の距離ラベル（ショット間） ── */
 .shotlog-distance-label {
@@ -517,7 +460,6 @@
   pointer-events: none;
   transform: translate(10px, -50%);
 }
-
 
 /* ── 日付セレクター（複数選択対応） ── */
 .shotlog-date-selector {
@@ -675,7 +617,6 @@
   align-self: stretch;
   flex-shrink: 0;
 }
-
 
 /* ── ショットログパネル ── */
 .shotlog-panel {
@@ -943,7 +884,6 @@
   transform: scale(1.15);
 }
 
-
 /* ── クラブ別飛距離統計 ── */
 .shotlog-club-stats {
   padding: 1rem 1.25rem;
@@ -1011,15 +951,10 @@
   color: var(--text-secondary);
 }
 
-
 /* ── レスポンシブ ── */
 @media (max-width: 480px) {
   .shotlog-club-grid {
     grid-template-columns: repeat(4, 1fr);
-  }
-
-  .shotlog-lie-grid {
-    grid-template-columns: repeat(3, 1fr);
   }
 
   .shotlog-position-grid {
@@ -1031,10 +966,6 @@
   }
 
   .shotlog-result-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .shotlog-type-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 

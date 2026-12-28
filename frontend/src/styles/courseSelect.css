@@ -18,41 +18,6 @@
   font-size: 1.1rem;
 }
 
-.course-tabs {
-  display: flex;
-  gap: 1rem;
-  margin-bottom: 2rem;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.tab {
-  padding: 0.75rem 1.5rem;
-  background: white;
-  border: 2px solid var(--border-color);
-  border-radius: 4px;
-  cursor: pointer;
-  transition: all 0.3s;
-  font-size: 1rem;
-  font-weight: 600;
-}
-
-.tab:hover {
-  border-color: var(--primary-color);
-  color: var(--primary-color);
-}
-
-.tab.active {
-  background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
-  color: white;
-  border-color: transparent;
-}
-
-.course-details h2 {
-  color: var(--primary-color);
-  margin-bottom: 1.5rem;
-}
-
 .holes-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
@@ -113,75 +78,6 @@
   color: var(--text-secondary);
 }
 
-.hole-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(135deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.5));
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 1rem;
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-
-.hole-card:hover .hole-overlay {
-  opacity: 1;
-}
-
-.hole-badge,
-.hole-par,
-.hole-yard {
-  color: white;
-  font-weight: 600;
-  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
-  margin-bottom: 0.25rem;
-}
-
-.hole-badge {
-  font-size: 1.1rem;
-}
-
-.hole-par {
-  font-size: 0.9rem;
-  opacity: 0.9;
-}
-
-.hole-yard {
-  font-size: 0.8rem;
-  opacity: 0.8;
-}
-
-.hole-info {
-  padding: 1rem;
-}
-
-.hole-stats {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 0.5rem;
-  text-align: center;
-}
-
-.stat {
-  display: flex;
-  flex-direction: column;
-}
-
-.stat .label {
-  color: var(--text-secondary);
-  font-size: 0.85rem;
-}
-
-.stat .value {
-  color: var(--primary-color);
-  font-weight: 600;
-  font-size: 1.2rem;
-}
-
 .empty-state {
   text-align: center;
   padding: 3rem 2rem;
@@ -206,14 +102,5 @@
   .holes-grid {
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     gap: 1rem;
-  }
-
-  .course-tabs {
-    gap: 0.5rem;
-  }
-
-  .tab {
-    padding: 0.5rem 1rem;
-    font-size: 0.9rem;
   }
 }

@@ -263,11 +263,6 @@
 .trouble-card.ob      { background: #fef2f2; }
 .trouble-card.bunker  { background: #fffbeb; }
 .trouble-card.penalty { background: #fefce8; }
-
-.trouble-icon {
-  font-size: 1.5rem;
-  margin-bottom: 4px;
-}
 .trouble-label {
   font-size: 0.8rem;
   font-weight: 600;

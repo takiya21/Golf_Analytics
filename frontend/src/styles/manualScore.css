@@ -177,14 +177,6 @@
   font-size: 1.1rem;
 }
 
-/* Loading */
-.loading {
-  text-align: center;
-  padding: 3rem;
-  color: #666;
-  font-size: 1.1rem;
-}
-
 /* Responsive */
 @media (max-width: 768px) {
   .manual-score-page {
@@ -194,26 +186,6 @@
   .form-header {
     grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
-  }
-
-  .manual-score-container h1 {
-    font-size: 1.5rem;
-  }
-
-  .scores-entry-table th,
-  .scores-entry-table td {
-    padding: 0.5rem;
-    font-size: 0.85rem;
-  }
-
-  .score-input {
-    width: 50px;
-    padding: 0.4rem;
-    font-size: 0.85rem;
-  }
-
-  .score-input-small {
-    width: 40px;
   }
 
   .button-group {

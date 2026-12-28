@@ -1,16 +1,10 @@
-import React, { createContext, useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, NavLink, useLocation, useParams } from 'react-router-dom';
-import { useJsApiLoader } from '@react-google-maps/api';
 import ErrorBoundary from './components/ErrorBoundary';
+import { GoogleMapsProvider } from './contexts/GoogleMaps';
 import Dashboard from './pages/Dashboard';
 import CourseSelect from './pages/CourseSelect';
 import HoleDetail from './pages/HoleDetail';
-
-// holeId が変わるたびに HoleDetail を完全に再マウントさせるラッパー
-function HoleDetailWrapper() {
-  const { holeId } = useParams();
-  return <HoleDetail key={holeId} />;
-}
 import Rounds from './pages/Rounds';
 import ManualScore from './pages/ManualScore';
 import RoundMemo from './pages/RoundMemo';
@@ -18,23 +12,10 @@ import ScoreAnalysis from './pages/ScoreAnalysis';
 import ShotAnalysisPage from './pages/ShotAnalysisPage';
 import './styles/app.css';
 
-// Google Maps のロード状態を共有する Context
-export const GoogleMapsContext = createContext({ isLoaded: false, loadError: null });
-
-function GoogleMapsProvider({ children }) {
-  const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '';
-  const hasValidKey = apiKey && apiKey !== 'YOUR_API_KEY_HERE';
-
-  const { isLoaded, loadError } = useJsApiLoader({
-    googleMapsApiKey: hasValidKey ? apiKey : '',
-    id: 'google-map-script',
-  });
-
-  return (
-    <GoogleMapsContext.Provider value={{ isLoaded: hasValidKey && isLoaded, loadError, hasValidKey }}>
-      {children}
-    </GoogleMapsContext.Provider>
-  );
+// holeId が変わるたびに HoleDetail を完全に再マウントさせるラッパー
+function HoleDetailWrapper() {
+  const { holeId } = useParams();
+  return <HoleDetail key={holeId} />;
 }
 
 function AppContent() {

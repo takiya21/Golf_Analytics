@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useContext, useMemo } from 'react';
 import { HOLE_COORDINATES } from '../data/courseCoordinates';
-import { GoogleMapsContext } from '../App';
+import { GoogleMapsContext } from '../contexts/GoogleMaps';
 import { formatDateLabel, toLocalDateString } from '../utils/date';
 import { useCurrentPosition } from '../hooks/useCurrentPosition';
 import { shotDistanceYards } from '../utils/geo';

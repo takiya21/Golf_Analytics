@@ -7,7 +7,6 @@
 :root {
   --primary-color: #1f6b3f;
   --secondary-color: #17402a;
-  --accent-color: #c3271b;
   --text-primary: #17211b;
   --text-secondary: #4a574e;
   --bg-light: #e3e7de;
@@ -16,7 +15,6 @@
   --font-body: 'Shippori Mincho B1', 'Hiragino Mincho ProN', 'Noto Serif JP', serif;
   /* ラウンド中に遠目で読む距離の数字だけ、別の書体にする */
   --font-distance: 'Sofia Sans Semi Condensed', 'Arial Narrow', sans-serif;
-  --bg-white: #ffffff;
   --border-color: #e0e0e0;
   --shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.15);
@@ -72,12 +70,6 @@ h4 {
 }
 
 /* Common Utilities */
-.loading {
-  text-align: center;
-  padding: 3rem;
-  font-size: 1.2rem;
-  color: var(--text-secondary);
-}
 
 .error {
   color: #e74c3c;
@@ -172,10 +164,6 @@ select:focus {
 }
 
 /* Grid and Layout */
-.grid {
-  display: grid;
-  gap: 1.5rem;
-}
 
 .button-group {
   display: flex;

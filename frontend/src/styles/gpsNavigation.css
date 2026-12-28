@@ -72,27 +72,6 @@
   position: relative;
 }
 
-/* グリーンラベル（マップ上） */
-.gps-green-label {
-  background: rgba(0, 200, 81, 0.85);
-  color: white;
-  padding: 4px 10px;
-  border-radius: 12px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
-  transform: translate(-50%, -50%);
-  white-space: nowrap;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-  transition: all 0.2s ease;
-  user-select: none;
-}
-
-.gps-green-label:hover {
-  background: rgba(0, 200, 81, 1);
-  transform: translate(-50%, -50%) scale(1.1);
-}
-
 /* 距離パネル */
 .gps-distance-panel {
   display: flex;
@@ -132,12 +111,6 @@
 
 .gps-distance-tee .gps-distance-value {
   color: #b3261e;
-}
-
-.gps-distance-item.gps-waiting {
-  padding: 1rem;
-  color: var(--text-secondary);
-  font-size: 0.85rem;
 }
 
 /* グリーン攻略図ボタン */
@@ -188,10 +161,6 @@
   color: var(--text-primary);
   margin: 0;
   font-size: 1.2rem;
-}
-
-.gps-nav-icon {
-  font-size: 1.5rem;
 }
 
 .gps-nav-setup-guide {
@@ -256,20 +225,6 @@
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
-
-/* エラー表示 */
-.gps-nav-error {
-  padding: 2rem;
-  text-align: center;
-  color: #b3261e;
-}
-
-.gps-error-detail {
-  font-size: 0.8rem;
-  color: var(--text-secondary);
-  margin-top: 0.5rem;
-}
-
 
 /* ===========================================================
    Green Detail Popup
