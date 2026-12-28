@@ -46,18 +46,29 @@ const TEE_ICON = {
   strokeWeight: 2,
 };
 
+// ティーショットの目安の地点
+const LAYUP_ICON = {
+  path: 0,
+  scale: 6,
+  fillColor: '#ffd54a',
+  fillOpacity: 1,
+  strokeColor: '#17211b',
+  strokeWeight: 2,
+};
+
 const NO_COLORS = {};
 
 // 地図の端から、ティー・グリーンまでの余白（px）。left と right は、重ねた表示を避けて左右にずらす量
 const DEFAULT_PADDING = { top: 50, bottom: 50, left: 0, right: 0 };
 
 /** ティーを下、グリーンを上にして、ホール全体が縦に収まるように表示する */
-const showWholeHole = (map, { tee, green }, padding) => {
+const showWholeHole = (map, { tee, layup, green }, padding) => {
   if (map.getRenderingType?.() === 'RASTER') {
     // 地図を回せない端末では、北が上のまま全体を収める
     const bounds = new window.google.maps.LatLngBounds();
     bounds.extend(tee);
     bounds.extend(green);
+    if (layup) bounds.extend(layup);
     map.fitBounds(bounds, 40);
     return;
   }
@@ -170,10 +181,12 @@ const CourseMap = ({ holeNumber, yardage, shots, currentPos, dateColorMap = NO_C
     return 18;
   };
 
-  // ティーからグリーンへのフェアウェイライン
-  const fairwayPath = holeCoords
-    ? [holeCoords.tee, holeCoords.green]
-    : [];
+  // ティーからグリーンへのフェアウェイライン。中間地点があるホールは、そこを通る
+  const layup = holeCoords?.layup;
+  const fairwayPath = useMemo(
+    () => (holeCoords ? [holeCoords.tee, holeCoords.layup, holeCoords.green].filter(Boolean) : []),
+    [holeCoords]
+  );
 
   return (
     <div className="gps-map-container">
@@ -185,8 +198,8 @@ const CourseMap = ({ holeNumber, yardage, shots, currentPos, dateColorMap = NO_C
         onLoad={onMapLoad}
         onClick={onClick}
       >
-        {/* ティーとグリーンを結ぶ点線 */}
-        {fairwayPath.length === 2 && (
+        {/* ティーからグリーンまでの点線 */}
+        {fairwayPath.length > 0 && (
           <Polyline
             path={fairwayPath}
             options={{
@@ -208,6 +221,19 @@ const CourseMap = ({ holeNumber, yardage, shots, currentPos, dateColorMap = NO_C
             icon={TEE_ICON}
             title={`Hole ${holeNumber} Tee`}
           />
+        )}
+
+        {/* 中間地点の目安。地図のタップを妨げないよう、押せない表示にする */}
+        {layup && (
+          <>
+            <Marker position={layup} icon={LAYUP_ICON} clickable={false} title="中間地点の目安" />
+            <OverlayView position={layup} mapPaneName={OverlayView.OVERLAY_LAYER}>
+              <div className="layup-label">
+                <strong>{shotDistanceYards({ pos: holeCoords.tee }, { pos: layup })} yd</strong>
+                <span>残り {shotDistanceYards({ pos: layup }, { pos: holeCoords.green })} yd</span>
+              </div>
+            </OverlayView>
+          </>
         )}
 
         {/* ── ショットログ：ポリライン（ショット間の線） ── */}

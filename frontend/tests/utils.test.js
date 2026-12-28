@@ -58,6 +58,18 @@ describe('コースデータ', () => {
       expect(ratio, `Hole ${n}`).toBeLessThan(1.05);
     });
   });
+  it('Par4・Par5 には、ティーから約240ydで、道のりがヤード表示と合う中間地点がある', () => {
+    COURSE.holes.forEach(({ hole_number: n, par, yardage }) => {
+      const { tee, layup, green } = HOLE_COORDINATES[n];
+      expect(Boolean(layup), `Hole ${n}`).toBe(par > 3);
+      if (!layup) return;
+      const first = shotDistanceYards({ pos: tee }, { pos: layup });
+      const ratio = (first + shotDistanceYards({ pos: layup }, { pos: green })) / yardage;
+      expect(Math.abs(first - 240), `Hole ${n}`).toBeLessThanOrEqual(5);
+      expect(ratio, `Hole ${n}`).toBeGreaterThan(0.8);
+      expect(ratio, `Hole ${n}`).toBeLessThan(1.05);
+    });
+  });
   it('別のホールと同じ場所が登録されていない', () => {
     ['tee', 'green'].forEach((kind) => {
       COURSE.holes.forEach(({ hole_number: a }) => {

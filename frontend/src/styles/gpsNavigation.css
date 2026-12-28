@@ -72,6 +72,24 @@
   position: relative;
 }
 
+/* 中間地点の目安。右端の一覧に隠れないよう、点の左に出す */
+.layup-label {
+  position: absolute;
+  right: 12px;
+  top: 0;
+  transform: translateY(-50%);
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(23, 33, 27, 0.8);
+  color: white;
+  font-size: 11px;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.layup-label strong { display: block; color: #ffd54a; font-family: var(--font-distance); font-size: 14px; }
+
 /* 距離パネル */
 .gps-distance-panel {
   display: flex;
