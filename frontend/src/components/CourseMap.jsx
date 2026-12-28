@@ -192,11 +192,11 @@ const CourseMap = ({ holeNumber, yardage, shots, currentPos, dateColorMap = NO_C
     return 18;
   };
 
-  // ティーからグリーンへのフェアウェイライン。中間地点があるホールは、そこを通る
+  // ティーからグリーンへのフェアウェイライン。中間地点の目安を出している間は、そこを通る
   const layup = holeCoords?.layup;
   const fairwayPath = useMemo(
-    () => (holeCoords ? [holeCoords.tee, holeCoords.layup, holeCoords.green].filter(Boolean) : []),
-    [holeCoords]
+    () => (holeCoords ? [holeCoords.tee, showLayup && holeCoords.layup, holeCoords.green].filter(Boolean) : []),
+    [holeCoords, showLayup]
   );
 
   return (
