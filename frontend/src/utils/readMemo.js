@@ -1,7 +1,6 @@
 import { CLUBS, POSITIONS, shotTypeOf } from '../constants/shot';
 import {
-  AFTER_SHOT_WORDS, CLUB_WORDS, FIXES, GRASS_WORDS, HOLED_WORDS, IGNORES, LIE_WORDS, OUTCOME_WORDS, PENALTY_WORDS,
-  RESULT_WORDS, SIDE_MOVES, SLOPE_WORDS, TARGET_WORDS, WIND_WORDS,
+  AFTER_SHOT_WORDS, CLUB_WORDS, FIXES, GRASS_WORDS, IGNORES, LIE_WORDS, SLOPE_WORDS, TARGET_WORDS, WIND_WORDS,
 } from './memoRules';
 
 const YARDS_PER_METER = 1.09361;
@@ -16,12 +15,8 @@ const tables = {
   slope: compile(SLOPE_WORDS),
   grass: compile(GRASS_WORDS),
   wind: compile(WIND_WORDS),
-  result: compile(RESULT_WORDS),
-  outcome: compile(OUTCOME_WORDS),
   club: compile(CLUB_WORDS),
   after: compile({ after: AFTER_SHOT_WORDS }),
-  penalty: compile(PENALTY_WORDS),
-  holed: compile({ holed: HOLED_WORDS }),
 };
 
 // ── 文字をそろえる ──
@@ -178,30 +173,19 @@ const readLie = (text, shotAt, clubAt) => {
   }).at(-1)?.value || '';
 };
 
-const LANDING = /^(の|側の)?(ラフ|バンカー|林|池|カラー)(?!から)/;
-const sideMoves = new RegExp(`^${SIDE_MOVES}`);
-
-const readSides = (text, shotAt, clubAt) => {
-  const found = scan(text, [{ value: 'left', regex: /左/g }, { value: 'right', regex: /右/g }]);
-  return found.filter(({ index, rest, isReplaced }) => {
-    if (isReplaced || /^(足|から)/.test(rest)) return false;
-    return sideMoves.test(rest) || index > shotAt || (index > clubAt && LANDING.test(rest));
-  }).map((f) => f.value);
-};
-
 const INTENDED = /^(をかけ|かけ|風|回転|打ち|をイメージ|のイメージ|系)/;
 
 /**
- * 1打分のメモから、読み取れた項目を返す。読み取れない項目は空にし、推測で埋めない。
+ * 1打分のメモから、打つ前の条件を読み取って返す。読み取れない項目は空にし、推測で埋めない。
+ * 打った結果は読まない（打った後にボタンで入れる）。
  * @param {string} memo
  * @param {{ number?: number, club?: string }} shot 何打目かと、手で選んだクラブ（あれば）
  */
 export function readMemo(memo, { number, club: chosenClub } = {}) {
   const { target, rest: text } = takeTarget(prepare(memo));
 
-  const results = scan(text, tables.result).filter((f) => !isRejected(f) && !INTENDED.test(f.rest));
-  const outcomes = scan(text, tables.outcome).filter((f) => !isRejected(f));
-  const shotAt = Math.min(Infinity, ...[...results, ...outcomes, ...scan(text, tables.after)].map((f) => f.index));
+  // ここから後は、打った後の話
+  const shotAt = Math.min(Infinity, ...scan(text, tables.after).filter((f) => !isRejected(f) && !INTENDED.test(f.rest)).map((f) => f.index));
 
   const clubs = findClubs(text);
   const clubFound = choose(clubs, shotAt);
@@ -219,20 +203,12 @@ export function readMemo(memo, { number, club: chosenClub } = {}) {
     grass: valuesOf(scan(text, tables.grass)),
     wind: withoutNone(valuesOf(scan(text, tables.wind)), 'none'),
     target,
-    shotResult: results[0]?.value || '',
-    outcomes: [...new Set([...outcomes.map((f) => f.value), ...readSides(text, shotAt, clubAt)])],
   };
 }
 
-/** 罰打になったと話していそうなら 'ob' か 'hazard'。無ければ null */
-export const saysPenalty = (memo) => scan(prepare(memo), tables.penalty).find((f) => !isRejected(f))?.value || null;
-
-/** カップに入ったと話していそうか */
-export const saysHoled = (memo) => scan(prepare(memo), tables.holed).some((f) => !isRejected(f) && !/^[らりっ]*な/.test(f.rest));
-
 // ── ショットへの反映 ──
 
-const FIELDS = ['club', 'remainingYd', 'positionType', 'slopes', 'grass', 'wind', 'target', 'shotResult', 'outcomes'];
+const FIELDS = ['club', 'remainingYd', 'positionType', 'slopes', 'grass', 'wind', 'target'];
 const isEmpty = (v) => v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0);
 
 /**

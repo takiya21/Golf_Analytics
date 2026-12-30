@@ -3,7 +3,8 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { GoogleMapsContext } from '../contexts/GoogleMaps';
 import CourseMap from '../components/CourseMap';
 import ShotLogModal from '../components/ShotLogModal';
-import { PENALTIES, countStrokes, isHoledOut, shotTypeOf } from '../constants/shot';
+import ShotResultInput from '../components/ShotResultInput';
+import { PENALTIES, countStrokes, isHoledOut } from '../constants/shot';
 import { COURSE, getHole } from '../data/course';
 import { HOLE_COORDINATES } from '../data/courseCoordinates';
 import { useCurrentPosition } from '../hooks/useCurrentPosition';
@@ -13,8 +14,8 @@ import { findLastRecordedHole } from '../storage/shotLogs';
 import { toLocalDateString } from '../utils/date';
 import { shotDistanceYards } from '../utils/geo';
 import { appendMemo } from '../utils/memo';
-import { memoPatch, saysHoled, saysPenalty } from '../utils/readMemo';
-import { missingItems, shotTags } from '../utils/shotTags';
+import { memoPatch } from '../utils/readMemo';
+import { findResultPending, hasResult, missingItems, shotTags } from '../utils/shotTags';
 import { isSpeechSupported, startSpeech } from '../utils/speech';
 import '../styles/gpsNavigation.css';
 import '../styles/shotLog.css';
@@ -46,19 +47,6 @@ const StopIcon = () => (
   <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="3" fill="currentColor" /></svg>
 );
 
-/** メモで罰打に触れたショットに、打数へ入れるかを確かめる */
-const PenaltyQuestion = ({ kind, onAnswer }) => (
-  <div className="memo-question">
-    <p>{kind === 'ob' ? 'OBですか？' : '池・ロストなどの罰打ですか？'}</p>
-    <div>
-      {Object.entries(PENALTIES).filter(([, p]) => (p.shotType === 'ob') === (kind === 'ob')).map(([value, p]) => (
-        <button key={value} type="button" onClick={() => onAnswer(value)}>{p.label}（+{p.strokes}打）</button>
-      ))}
-      <button type="button" onClick={() => onAnswer('')}>いいえ</button>
-    </div>
-  </div>
-);
-
 /** 1ホール分の記録。ホールを変えると作り直される */
 const HoleMemo = ({ hole, fix, gpsError, capture, onNextHole }) => {
   const holeNumber = hole.hole_number;
@@ -69,6 +57,7 @@ const HoleMemo = ({ hole, fix, gpsError, capture, onNextHole }) => {
   const [listeningId, setListeningId] = useState(null);
   const [speechError, setSpeechError] = useState(null);
   const [editing, setEditing] = useState(null); // { index, shot, focus }
+  const [resultId, setResultId] = useState(null); // 結果を入れているショット
   const speechRef = useRef(null);
   const canSpeak = isSpeechSupported();
 
@@ -110,9 +99,8 @@ const HoleMemo = ({ hole, fix, gpsError, capture, onNextHole }) => {
   const today = shots[0]?._date;
   const holedOut = isHoledOut(shots, today);
   const noClubCount = shots.filter((s) => !s.club).length;
-  const setPenalty = (id, penalty) => handleUpdateShot(id, (shot) => ({
-    penalty, shotType: shotTypeOf({ ...shot, penalty }), penaltyAsked: true,
-  }));
+  const resultShot = resultId && shots.find((s) => s.id === resultId);
+  const pendingShot = findResultPending(shots);
   const listeningShot = listeningId && shots.find((s) => s.id === listeningId);
 
   return (
@@ -155,7 +143,6 @@ const HoleMemo = ({ hole, fix, gpsError, capture, onNextHole }) => {
             const isListening = shot.id && shot.id === listeningId;
             const toGreen = yardsToGreen(holeNumber, shot.pos);
             const missing = missingItems(shot);
-            const penaltyKind = !isListening && !shot.penalty && !shot.penaltyAsked && saysPenalty(shot.memo);
             return (
               <li key={key} className={`memo-item ${isListening ? 'is-listening' : ''}`}>
                 <div className="memo-item-head">
@@ -180,36 +167,21 @@ const HoleMemo = ({ hole, fix, gpsError, capture, onNextHole }) => {
                 ) : shot.memo && <p>{shot.memo}</p>}
                 <div className="memo-tags">
                   {shotTags(shot).map(({ key: focus, text }) => (
-                    <button key={focus} type="button" disabled={Boolean(listeningId)} aria-label={`${text}を直す`} onClick={() => setEditing({ index, shot, focus })}>
+                    <button key={focus} type="button" disabled={Boolean(listeningId)} aria-label={`${text}を直す`} onClick={() => (focus === 'result' && shot.id ? setResultId(shot.id) : setEditing({ index, shot, focus }))}>
                       {text}
                     </button>
                   ))}
+                  {shot.penalty && <span>{PENALTIES[shot.penalty].label} +{PENALTIES[shot.penalty].strokes}</span>}
                 </div>
                 {shot.id && missing.length > 0 && (
                   <p className="memo-missing">まだ：{missing.join('、')}</p>
                 )}
-                {shot.id && (
-                  <label className="memo-penalty">
-                    OB・罰打
-                    <select
-                      value={shot.penalty || ''}
-                      onChange={(e) => setPenalty(shot.id, e.target.value)}
-                    >
-                      <option value="">なし</option>
-                      {Object.entries(PENALTIES).map(([value, p]) => (
-                        <option key={value} value={value}>{p.label}（+{p.strokes}打）</option>
-                      ))}
-                    </select>
-                  </label>
-                )}
-                {shot.id && penaltyKind && <PenaltyQuestion kind={penaltyKind} onAnswer={(value) => setPenalty(shot.id, value)} />}
-                {!isListening && index === shots.length - 1 && !holedOut && saysHoled(shot.memo) && (
-                  <div className="memo-question">
-                    <p>カップインですか？</p>
-                    <div><button type="button" onClick={() => handleToggleHoleOut(today)}>ホールアウトにする</button></div>
-                  </div>
-                )}
                 <div className="memo-item-actions">
+                  {shot.id && (
+                    <button type="button" disabled={Boolean(listeningId)} onClick={() => setResultId(shot.id)}>
+                      {hasResult(shot) ? '結果を直す' : '結果を入れる'}
+                    </button>
+                  )}
                   {shot.id && canSpeak && (
                     <button type="button" disabled={Boolean(listeningId)} onClick={() => listen(shot.id, shot.memo)}>続けて話す</button>
                   )}
@@ -245,16 +217,24 @@ const HoleMemo = ({ hole, fix, gpsError, capture, onNextHole }) => {
         )}
         {listeningShot && (
           <>
-            <p className="memo-live" aria-live="polite">{listeningShot.memo || '話してください…（黙っても続きます）'}</p>
+            <p className="memo-live" aria-live="polite">{listeningShot.memo || '打つ前に、クラブ・残り・ライ・傾斜・風・狙いを話してください'}</p>
             <p className="memo-live-tags">{shotTags(listeningShot).map(({ key, text }) => <span key={key}>{text}</span>)}</p>
           </>
         )}
-        {holedOut && !listeningId && (
+        {resultShot && !listeningId && (
+          <ShotResultInput shot={resultShot} onChange={(patch) => handleUpdateShot(resultId, patch)} onClose={() => setResultId(null)} />
+        )}
+        {holedOut && !listeningId && !resultShot && (
           <p className="memo-live">
             {strokes}打でホールアウト{noClubCount > 0 && `（クラブ未入力が${noClubCount}打あり、まだスコアに入りません）`}
           </p>
         )}
-        <div className="memo-dock-buttons">
+        {pendingShot && !listeningId && !resultShot && (
+          <button type="button" className="memo-pending-btn" onClick={() => setResultId(pendingShot.id)}>
+            {pendingShot.number}打目の結果を入れる
+          </button>
+        )}
+        <div className="memo-dock-buttons" hidden={Boolean(resultShot) && !listeningId}>
           {listeningId ? (
             <button type="button" className="memo-record-btn is-listening" onClick={() => speechRef.current?.stop()}>
               <StopIcon />話し終わる

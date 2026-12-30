@@ -17,9 +17,22 @@ export const SHOT_ITEMS = [
 /** 入力済みの項目を { key, text } の一覧にする */
 export const shotTags = (shot) => SHOT_ITEMS.map(({ key, text }) => ({ key, text: text(shot) })).filter((tag) => tag.text);
 
-/** まだ入っていない項目の名前。パットとティーショットでは、ふつう話さない項目を数えない */
+/** 打った結果か罰打が入っているか */
+export const hasResult = (shot) => Boolean(shot.shotResult || shot.penalty || shot.outcomes?.length > 0);
+
+/** 結果をまだ入れていない、いちばん新しいショット。パットは結果を入れなくてもよいので除く */
+export const findResultPending = (shots) => shots.filter((s) => s.id && s.club !== 'PT' && !hasResult(s)).at(-1);
+
+const OPPOSITES = { straight: ['left', 'right'], left: ['straight', 'right'], right: ['straight', 'left'], short: ['over', 'on'], over: ['short', 'on'], on: ['short', 'over'] };
+
+/** 行き先の選択・解除。「左」と「右」のように両立しないものは入れ替える */
+export const toggleOutcome = (outcomes = [], value) => (outcomes.includes(value)
+  ? outcomes.filter((v) => v !== value)
+  : [...outcomes.filter((v) => !OPPOSITES[value].includes(v)), value]);
+
+/** 打つ前に話す項目のうち、まだ入っていないものの名前。パットとティーショットでは、ふつう話さない項目を数えない */
 export const missingItems = (shot) => {
   if (shot.club === 'PT') return [];
-  const skipped = shot.positionType === 'tee' ? ['remaining', 'slope', 'grass'] : [];
+  const skipped = shot.positionType === 'tee' ? ['result', 'remaining', 'slope', 'grass'] : ['result'];
   return SHOT_ITEMS.filter(({ key, text }) => !skipped.includes(key) && !text(shot)).map(({ label }) => label);
 };

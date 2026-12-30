@@ -128,8 +128,6 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
     if (read.grass.length > 0) setGrass(read.grass);
     if (read.wind.length > 0) setWind(read.wind);
     if (read.target) setTarget(read.target);
-    if (read.shotResult) setShotResult(read.shotResult);
-    if (read.outcomes.length > 0) setOutcomes(read.outcomes);
   };
 
   const handleCancel = () => {

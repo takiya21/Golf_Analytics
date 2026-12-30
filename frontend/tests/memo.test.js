@@ -3,7 +3,7 @@ import { isScorable } from '../src/constants/shot';
 import { findLastRecordedHole, saveShotLog } from '../src/storage/shotLogs';
 import { applyShotLogToRounds } from '../src/utils/shotLogSync';
 import { appendMemo } from '../src/utils/memo';
-import { missingItems, shotTags } from '../src/utils/shotTags';
+import { findResultPending, missingItems, shotTags, toggleOutcome } from '../src/utils/shotTags';
 import { IDLE_LIMIT_MS, isSpeechSupported, startSpeech } from '../src/utils/speech';
 import { installLocalStorage } from './helpers';
 
@@ -41,7 +41,20 @@ describe('記録した項目の表示', () => {
     expect(shotTags(shot).map((t) => t.text)).toEqual(['7I', '残り150yd', 'ラフ', '左足下がり', '風 アゲンスト', 'ダフり・右へ']);
     expect(missingItems(shot)).toEqual(['芝', '狙い']);
     expect(missingItems({ club: 'PT' })).toEqual([]);
-    expect(missingItems({ club: '1W', positionType: 'tee' })).toEqual(['風', '狙い', '結果']);
+    expect(missingItems({ club: '1W', positionType: 'tee' })).toEqual(['風', '狙い']);
+  });
+  it('結果がまだのショットを、新しい順に知らせる。パットは除く', () => {
+    const shots = [{ id: 'a', club: '1W' }, { id: 'b', club: '7I' }, { id: 'c', club: 'PT' }];
+    expect(findResultPending(shots).id).toBe('b');
+    shots[1].outcomes = ['on'];
+    expect(findResultPending(shots).id).toBe('a');
+    shots[0].penalty = 'ob_replay';
+    expect(findResultPending(shots)).toBeUndefined();
+  });
+  it('両立しない行き先は入れ替え、もう一度押すと消す', () => {
+    expect(toggleOutcome(['left', 'short'], 'right')).toEqual(['short', 'right']);
+    expect(toggleOutcome(['left', 'short'], 'short')).toEqual(['left']);
+    expect(toggleOutcome(undefined, 'on')).toEqual(['on']);
   });
   it('項目の少ない以前の記録も表示できる', () => {
     expect(shotTags({ club: '1W', lie: 'ティー' }).map((t) => t.text)).toEqual(['1W', 'ティー']);
