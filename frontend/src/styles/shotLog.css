@@ -1009,3 +1009,15 @@
 }
 
 .shotlog-btn-cancel { white-space: nowrap; font-size: 0.9rem; padding-left: 0.5rem; padding-right: 0.5rem; }
+
+.shotlog-read-memo-btn {
+  min-height: 40px;
+  margin-top: 0.4rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--primary-color);
+  border-radius: 8px;
+  background: white;
+  color: var(--primary-color);
+  font-size: 0.9rem;
+  font-weight: bold;
+}

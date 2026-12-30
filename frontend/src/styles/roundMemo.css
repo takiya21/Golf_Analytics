@@ -174,3 +174,25 @@
 }
 .memo-penalty { display: flex; align-items: center; gap: 0.6rem; margin: 0.25rem 0 0.5rem; font-size: 0.9rem; }
 .memo-penalty select { flex: 1; min-width: 0; min-height: 40px; padding: 0 0.5rem; border: 1px solid var(--border-color); border-radius: 8px; background: white; font-size: 16px; }
+
+/* メモから読み取った項目。押すと直せる */
+.memo-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.25rem 0 0.5rem; }
+.memo-tags button {
+  min-height: 40px;
+  padding: 0 0.8rem;
+  border: 1px solid var(--primary-color);
+  border-radius: 20px;
+  background: white;
+  color: var(--primary-color);
+  font-size: 0.9rem;
+  font-weight: bold;
+}
+.memo-tags button:disabled { opacity: 0.6; }
+.memo-live-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.6rem; }
+.memo-live-tags span { padding: 0.15rem 0.6rem; border-radius: 12px; background: rgba(255, 255, 255, 0.18); color: white; font-size: 0.85rem; font-weight: bold; }
+
+/* 打数が変わる言葉が出たときの確認 */
+.memo-question { margin: 0.25rem 0 0.75rem; padding: 0.6rem 0.75rem; border-radius: 8px; background: #fff4e0; }
+.memo-question p { margin-bottom: 0.4rem; font-weight: bold; }
+.memo-question div { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.memo-question button { min-height: 40px; padding: 0 0.8rem; border: 1px solid #8a5300; border-radius: 8px; background: white; color: var(--text-primary); }

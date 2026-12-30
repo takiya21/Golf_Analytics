@@ -26,6 +26,8 @@ export const POSITIONS = {
   green:       { label: 'グリーン', short: 'グリーン' },
   ob_penalty:  { label: 'OB/ペナ', short: 'OB/ペナ' },
   bare_ground: { label: 'ベアグラウンド', short: 'ベア' },
+  trees:       { label: '林', short: '林' },
+  fringe:      { label: 'カラー', short: 'カラー' },
 };
 
 /** 傾斜 */
@@ -35,6 +37,36 @@ export const SLOPES = {
   downhill: { label: '左足下がり', short: '左足下' },
   toe_up:   { label: 'つま先上がり', short: 'つま先上' },
   toe_down: { label: 'つま先下がり', short: 'つま先下' },
+};
+
+/** 芝の状態 */
+export const GRASS = {
+  with:     { label: '順目' },
+  against:  { label: '逆目' },
+  deep:     { label: '深い' },
+  shallow:  { label: '浅い' },
+  floating: { label: '浮いている' },
+  buried:   { label: '沈んでいる' },
+  wet:      { label: '濡れている' },
+};
+
+/** 風 */
+export const WINDS = {
+  none:    { label: '無風' },
+  against: { label: 'アゲンスト' },
+  follow:  { label: 'フォロー' },
+  left:    { label: '左から' },
+  right:   { label: '右から' },
+};
+
+/** 打った後の行き先 */
+export const OUTCOMES = {
+  straight: { label: 'まっすぐ' },
+  left:     { label: '左へ' },
+  right:    { label: '右へ' },
+  short:    { label: 'ショート' },
+  over:     { label: 'オーバー' },
+  on:       { label: '乗った' },
 };
 
 /** ショット結果 */

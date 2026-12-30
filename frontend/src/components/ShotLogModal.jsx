@@ -1,5 +1,27 @@
-import React, { useState, useEffect } from 'react';
-import { CLUBS, PENALTIES, POSITIONS, SLOPES, SHOT_RESULTS, shotTypeOf } from '../constants/shot';
+import React, { useState, useEffect, useRef } from 'react';
+import { CLUBS, GRASS, OUTCOMES, PENALTIES, POSITIONS, SLOPES, SHOT_RESULTS, WINDS, shotTypeOf } from '../constants/shot';
+import { markHandEdits, readMemo } from '../utils/readMemo';
+
+/** 複数選べる項目の選択・解除。none（平坦・無風）は、ほかの値と同時に選べない */
+const toggleValue = (values, value, none) => {
+  if (values.includes(value)) return values.filter((v) => v !== value);
+  return value === none ? [value] : [...values.filter((v) => v !== none), value];
+};
+
+const CheckGrid = ({ options, values, onToggle }) => (
+  <div className="shotlog-slope-grid">
+    {Object.entries(options).map(([value, { label }]) => {
+      const checked = values.includes(value);
+      return (
+        <label key={value} className={`shotlog-slope-checkbox ${checked ? 'checked' : ''}`}>
+          <input type="checkbox" checked={checked} onChange={() => onToggle(value)} />
+          <span className="shotlog-slope-check-mark">{checked ? '✓' : ''}</span>
+          <span className="shotlog-slope-text">{label}</span>
+        </label>
+      );
+    })}
+  </div>
+);
 
 /**
  * ショット入力モーダル
@@ -14,13 +36,20 @@ import { CLUBS, PENALTIES, POSITIONS, SLOPES, SHOT_RESULTS, shotTypeOf } from '.
  * @param {object}   position     - { lat, lng }
  * @param {object|null} editingShot - 編集対象（null なら新規モード）
  * @param {Function|null} onDelete - 編集モード時の削除コールバック
+ * @param {string} focus - 開いたときに見せる欄（utils/shotTags.js の key）
  */
-const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingShot, onDelete }) => {
+const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingShot, onDelete, focus }) => {
   const [club, setClub] = useState('');
   const [slopes, setSlopes] = useState([]);
   const [positionType, setPositionType] = useState('');
   const [shotResult, setShotResult] = useState('');
   const [penalty, setPenalty] = useState('');
+  const [remainingYd, setRemainingYd] = useState('');
+  const [grass, setGrass] = useState([]);
+  const [wind, setWind] = useState([]);
+  const [target, setTarget] = useState('');
+  const [outcomes, setOutcomes] = useState([]);
+  const contentRef = useRef(null);
   const [memo, setMemo] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -49,31 +78,27 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
       setPenalty('');
       setMemo('');
     }
+    setRemainingYd(editingShot?.remainingYd ?? '');
+    setGrass(editingShot?.grass || []);
+    setWind(editingShot?.wind || []);
+    setTarget(editingShot?.target || '');
+    setOutcomes(editingShot?.outcomes || []);
     setConfirmDelete(false);
   }, [isOpen, editingShot, shotNumber]);
 
+  useEffect(() => {
+    if (isOpen && focus) contentRef.current?.querySelector(`[data-field="${focus}"]`)?.scrollIntoView({ block: 'start' });
+  }, [isOpen, focus]);
+
   if (!isOpen) return null;
 
-  // 傾斜のトグル（複数選択対応）
-  const toggleSlope = (value) => {
-    setSlopes((prev) => {
-      if (value === 'flat') {
-        return prev.includes('flat') ? [] : ['flat'];
-      }
-      const withoutFlat = prev.filter((s) => s !== 'flat');
-      if (withoutFlat.includes(value)) {
-        return withoutFlat.filter((s) => s !== value);
-      }
-      return [...withoutFlat, value];
-    });
-  };
-
   const handleSave = () => {
-    if (!club) {
+    // メモだけで記録したショットは、クラブが分からないままでも、ほかの項目を直せるようにする
+    if (!club && (!isEditMode || editingShot.club)) {
       alert('クラブを選択してください');
       return;
     }
-    onSave({
+    const data = {
       number: shotNumber,
       pos: position,
       club,
@@ -84,7 +109,27 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
       lie: POSITIONS[positionType]?.label || '',
       penalty,
       shotType: shotTypeOf({ penalty, club, positionType }),
-    });
+      remainingYd: Number(remainingYd) || null,
+      grass,
+      wind,
+      target: target.trim(),
+      outcomes,
+    };
+    onSave(isEditMode ? { ...data, sources: markHandEdits(editingShot, data) } : data);
+  };
+
+  // メモから読み取れた項目だけを画面に入れる。保存するまでは記録に反映しない
+  const handleReadMemo = () => {
+    const read = readMemo(memo, { number: shotNumber });
+    if (read.club) setClub(read.club);
+    if (read.remainingYd) setRemainingYd(read.remainingYd);
+    if (read.positionType) setPositionType(read.positionType);
+    if (read.slopes.length > 0) setSlopes(read.slopes);
+    if (read.grass.length > 0) setGrass(read.grass);
+    if (read.wind.length > 0) setWind(read.wind);
+    if (read.target) setTarget(read.target);
+    if (read.shotResult) setShotResult(read.shotResult);
+    if (read.outcomes.length > 0) setOutcomes(read.outcomes);
   };
 
   const handleCancel = () => {
@@ -101,7 +146,7 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
 
   return (
     <div className="shotlog-modal-overlay" onClick={handleCancel}>
-      <div className="shotlog-modal-content" onClick={(e) => e.stopPropagation()}>
+      <div className="shotlog-modal-content" ref={contentRef} onClick={(e) => e.stopPropagation()}>
         {/* ヘッダー */}
         <div className={`shotlog-modal-header ${isEditMode ? 'shotlog-modal-header-edit' : ''}`}>
           <h3>ショット #{shotNumber} {isEditMode ? '編集' : '記録'}</h3>
@@ -125,10 +170,13 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
             value={memo}
             onChange={(e) => setMemo(e.target.value)}
           />
+          {memo.trim() && (
+            <button type="button" className="shotlog-read-memo-btn" onClick={handleReadMemo}>メモから各項目に入れる</button>
+          )}
         </div>
 
         {/* クラブ選択 */}
-        <div className="shotlog-modal-section">
+        <div className="shotlog-modal-section" data-field="club">
           <label className="shotlog-modal-label">使用クラブ *</label>
           <div className="shotlog-club-grid">
             {CLUBS.map((c) => (
@@ -143,8 +191,21 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
           </div>
         </div>
 
+        <div className="shotlog-modal-section" data-field="remaining">
+          <label className="shotlog-modal-label" htmlFor="shotlog-remaining">残りヤード</label>
+          <input
+            id="shotlog-remaining"
+            className="shotlog-memo-input"
+            type="number"
+            inputMode="numeric"
+            min="1"
+            value={remainingYd}
+            onChange={(e) => setRemainingYd(e.target.value)}
+          />
+        </div>
+
         {/* 地点状況（単一選択） */}
-        <div className="shotlog-modal-section">
+        <div className="shotlog-modal-section" data-field="lie">
           <label className="shotlog-modal-label">地点状況</label>
           <div className="shotlog-position-grid">
             {/* 「OB/ペナ」は罰打の欄に置き換えた。以前の記録を開いたときだけ出す */}
@@ -160,32 +221,26 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
           </div>
         </div>
 
-        {/* 傾斜（複数選択チェックボックス） */}
-        <div className="shotlog-modal-section">
-          <label className="shotlog-modal-label">傾斜 <span className="shotlog-label-hint">（複数選択可）</span></label>
-          <div className="shotlog-slope-grid">
-            {Object.entries(SLOPES).map(([value, s]) => {
-              const checked = slopes.includes(value);
-              return (
-                <label
-                  key={value}
-                  className={`shotlog-slope-checkbox ${checked ? 'checked' : ''}`}
-                >
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => toggleSlope(value)}
-                  />
-                  <span className="shotlog-slope-check-mark">{checked ? '✓' : ''}</span>
-                  <span className="shotlog-slope-text">{s.label}</span>
-                </label>
-              );
-            })}
-          </div>
+        {/* 傾斜・芝・風（複数選択） */}
+        <div className="shotlog-modal-section" data-field="slope">
+          <span className="shotlog-modal-label">傾斜 <span className="shotlog-label-hint">（複数選択可）</span></span>
+          <CheckGrid options={SLOPES} values={slopes} onToggle={(v) => setSlopes((prev) => toggleValue(prev, v, 'flat'))} />
+        </div>
+        <div className="shotlog-modal-section" data-field="grass">
+          <span className="shotlog-modal-label">芝 <span className="shotlog-label-hint">（複数選択可）</span></span>
+          <CheckGrid options={GRASS} values={grass} onToggle={(v) => setGrass((prev) => toggleValue(prev, v))} />
+        </div>
+        <div className="shotlog-modal-section" data-field="wind">
+          <span className="shotlog-modal-label">風 <span className="shotlog-label-hint">（複数選択可）</span></span>
+          <CheckGrid options={WINDS} values={wind} onToggle={(v) => setWind((prev) => toggleValue(prev, v, 'none'))} />
+        </div>
+        <div className="shotlog-modal-section" data-field="target">
+          <label className="shotlog-modal-label" htmlFor="shotlog-target">狙い</label>
+          <input id="shotlog-target" className="shotlog-memo-input" value={target} onChange={(e) => setTarget(e.target.value)} />
         </div>
 
         {/* ショット結果（単一選択） */}
-        <div className="shotlog-modal-section">
+        <div className="shotlog-modal-section" data-field="result">
           <label className="shotlog-modal-label">ショット結果</label>
           <div className="shotlog-result-grid">
             {Object.entries(SHOT_RESULTS).map(([value, r]) => (
@@ -198,6 +253,11 @@ const ShotLogModal = ({ isOpen, onClose, onSave, shotNumber, position, editingSh
               </button>
             ))}
           </div>
+        </div>
+
+        <div className="shotlog-modal-section">
+          <span className="shotlog-modal-label">行き先 <span className="shotlog-label-hint">（複数選択可）</span></span>
+          <CheckGrid options={OUTCOMES} values={outcomes} onToggle={(v) => setOutcomes((prev) => toggleValue(prev, v))} />
         </div>
 
         {/* 罰打（単一選択） */}

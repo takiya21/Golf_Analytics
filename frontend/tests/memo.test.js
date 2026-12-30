@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { isScorable } from '../src/constants/shot';
 import { findLastRecordedHole, saveShotLog } from '../src/storage/shotLogs';
 import { applyShotLogToRounds } from '../src/utils/shotLogSync';
-import { appendMemo, recordedItems } from '../src/utils/memo';
+import { appendMemo } from '../src/utils/memo';
+import { missingItems, shotTags } from '../src/utils/shotTags';
 import { IDLE_LIMIT_MS, isSpeechSupported, startSpeech } from '../src/utils/speech';
 import { installLocalStorage } from './helpers';
 
@@ -34,21 +35,16 @@ describe('メモだけのショット', () => {
   });
 });
 
-describe('記録項目の目安', () => {
-  const items = (memo, rest) => recordedItems({ memo, ...rest });
-  it('話した内容から、触れた項目を判定する', () => {
-    expect(items('残り150、左足下がりのラフ、7番、ピン右狙い')).toEqual(['club', 'remaining', 'lie', 'slope', 'target']);
-    expect(items('逆目でアゲンスト、ダフって右')).toEqual(['grass', 'wind', 'result']);
-    expect(items('')).toEqual([]);
-    expect(recordedItems({ club: '1W' })).toEqual(['club']); // メモの無い以前の記録
+describe('記録した項目の表示', () => {
+  it('入力済みの項目と、まだの項目を分ける', () => {
+    const shot = { club: '7I', remainingYd: 150, positionType: 'rough', slopes: ['downhill'], wind: ['against'], shotResult: 'fat', outcomes: ['right'] };
+    expect(shotTags(shot).map((t) => t.text)).toEqual(['7I', '残り150yd', 'ラフ', '左足下がり', '風 アゲンスト', 'ダフり・右へ']);
+    expect(missingItems(shot)).toEqual(['芝', '狙い']);
+    expect(missingItems({ club: 'PT' })).toEqual([]);
+    expect(missingItems({ club: '1W', positionType: 'tee' })).toEqual(['風', '狙い', '結果']);
   });
-  it('狙いや距離で言った「グリーン」はライと見なさない', () => {
-    expect(items('グリーン左狙い')).toEqual(['target']);
-    expect(items('グリーンまで残り150')).toEqual(['remaining']);
-    expect(items('フェアウェイから')).toEqual(['lie']);
-  });
-  it('詳細で入力した項目も記録済みとする', () => {
-    expect(items('', { club: '7I', positionType: 'rough', slopes: ['flat'], shotResult: 'fat' })).toEqual(['club', 'lie', 'slope', 'result']);
+  it('項目の少ない以前の記録も表示できる', () => {
+    expect(shotTags({ club: '1W', lie: 'ティー' }).map((t) => t.text)).toEqual(['1W', 'ティー']);
   });
 });
 

@@ -5,7 +5,6 @@ import { loadRounds, saveRounds } from '../src/storage/rounds';
 import { loadShotLog, saveShotLog } from '../src/storage/shotLogs';
 import { shotDistanceYards } from '../src/utils/geo';
 import { collectHoles } from '../src/utils/holeInput';
-import { saysOb } from '../src/utils/memo';
 import { applyShotLogToRounds } from '../src/utils/shotLogSync';
 import { installLocalStorage } from './helpers';
 
@@ -59,10 +58,6 @@ describe('OB・罰打', () => {
     expect(shotTypeOf({ penalty: '', club: 'PT' })).toBe('putt');
     const pos = { lat: 34.88, lng: 137.67 };
     expect(shotDistanceYards({ pos, penalty: 'ob_replay' }, { pos })).toBeNull();
-  });
-  it('メモの OB に気づく', () => {
-    expect(saysOb('右にOB')).toBe(true);
-    expect(saysOb('右のラフ')).toBe(false);
   });
 });
 

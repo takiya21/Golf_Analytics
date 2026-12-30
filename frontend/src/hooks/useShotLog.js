@@ -5,11 +5,11 @@ import { loadShotLog, saveShotLog } from '../storage/shotLogs';
 import { toLocalDateString } from '../utils/date';
 import { applyShotLogToRounds } from '../utils/shotLogSync';
 
-/** id のショットに patch を反映したログを返す。見つからなければ元のログをそのまま返す */
+/** id のショットに patch（変更内容か、ショットから変更内容を作る関数）を反映したログを返す。見つからなければ元のログをそのまま返す */
 const patchById = (log, id, patch) => {
   const date = Object.keys(log).find((d) => log[d].some((s) => s.id === id));
   if (!date) return log; // 既に削除されている
-  return { ...log, [date]: numberShots(log[date].map((s) => (s.id === id ? { ...s, ...patch } : s))) };
+  return { ...log, [date]: numberShots(log[date].map((s) => (s.id === id ? { ...s, ...(typeof patch === 'function' ? patch(s) : patch) } : s))) };
 };
 
 // 表示中のホール番号 → 画面側の更新処理

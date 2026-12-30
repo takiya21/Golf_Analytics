@@ -7,7 +7,7 @@ function judgeFairway(shots, par) {
   if (par === 3) return '';
   if (shots[0].penalty) return '外れ';
   if (!second || second === 'tee') return '';
-  return second === 'fairway' || second === 'green' ? '〇' : '外れ';
+  return ['fairway', 'green', 'fringe'].includes(second) ? '〇' : '外れ';
 }
 
 /** 1ホール分のショットからスコアを作る */

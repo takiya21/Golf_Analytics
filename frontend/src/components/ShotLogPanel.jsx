@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { PENALTIES, POSITIONS, SLOPES, SHOT_RESULTS, countStrokes, isHoledOut, isScorable } from '../constants/shot';
+import { shotTags } from '../utils/shotTags';
 import { shotDistanceYards } from '../utils/geo';
 
 /**
@@ -136,6 +137,7 @@ const ShotLogPanel = ({ shots, onToggleHoleOut, onDeleteShot, onClearAll, onEdit
             ? shot.slopes.map((sv) => SLOPES[sv] || { short: sv })
             : [];
           // ショット結果
+          const extraTags = shotTags({ ...shot, shotResult: '' }).filter(({ key }) => !['club', 'lie', 'slope'].includes(key));
           const resInfo = shot.shotResult ? SHOT_RESULTS[shot.shotResult] : null;
 
           return (
@@ -192,6 +194,11 @@ const ShotLogPanel = ({ shots, onToggleHoleOut, onDeleteShot, onClearAll, onEdit
                         {resInfo.short}
                       </span>
                     )}
+                  </div>
+                )}
+                {extraTags.length > 0 && (
+                  <div className="shotlog-item-meta shotlog-slope-badges">
+                    {extraTags.map(({ key, text }) => <span key={key} className="shotlog-slope-tag">{text}</span>)}
                   </div>
                 )}
                 {shot.memo && <div className="shotlog-item-memo">{shot.memo}</div>}
